@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechVibe — Tecnologia que Pulsa</title>
+  <meta name="description" content="TechVibe: sua loja premium de smartphones, capas, películas e caixas de som." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { display: ['Syne','sans-serif'], body: ['DM Sans','sans-serif'] },
+          colors: {
+            void:'#0a0a0b', surface:'#111113', panel:'#18181c', border:'#242428', muted:'#3a3a40',
+            text:{ primary:'#f0f0f2', secondary:'#9090a0', tertiary:'#55555f' },
+            volt:'#00ff88','volt-dim':'#00cc6a','volt-glow':'rgba(0,255,136,0.15)',
+            arc:'#3d7eff','arc-dim':'#2a5fd4','arc-glow':'rgba(61,126,255,0.15)',
+          },
+          backgroundImage: {
+            'grid-pattern':"url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M 60 0 L 0 0 0 60' fill='none' stroke='%23242428' stroke-width='0.5'/%3E%3C/svg%3E\")",
+          },
+          animation: {
+            'float':'float 6s ease-in-out infinite',
+            'pulse-slow':'pulse 4s cubic-bezier(0.4,0,0.6,1) infinite',
+            'marquee':'marquee 30s linear infinite',
+            'glow-pulse':'glowPulse 3s ease-in-out infinite',
+            'slide-in-right':'slideInRight 0.4s cubic-bezier(0.25,0.46,0.45,0.94) forwards',
+            'slide-in-up':'slideInUp 0.35s ease forwards',
+            'toast-in':'toastIn 0.4s ease forwards',
+            'toast-out':'toastOut 0.4s ease forwards',
+          },
+          keyframes: {
+            float:{'0%,100%':{transform:'translateY(0px)'},'50%':{transform:'translateY(-20px)'}},
+            marquee:{'0%':{transform:'translateX(0%)'},'100%':{transform:'translateX(-50%)'}},
+            glowPulse:{'0%,100%':{boxShadow:'0 0 20px rgba(0,255,136,0.3)'},'50%':{boxShadow:'0 0 40px rgba(0,255,136,0.6)'}},
+            slideInRight:{from:{transform:'translateX(100%)',opacity:'0'},to:{transform:'translateX(0)',opacity:'1'}},
+            slideInUp:{from:{transform:'translateY(20px)',opacity:'0'},to:{transform:'translateY(0)',opacity:'1'}},
+            toastIn:{from:{transform:'translateX(120%)',opacity:'0'},to:{transform:'translateX(0)',opacity:'1'}},
+            toastOut:{from:{transform:'translateX(0)',opacity:'1'},to:{transform:'translateX(120%)',opacity:'0'}},
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{background:#0a0a0b;color:#f0f0f2;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+    ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:#111113}
+    ::-webkit-scrollbar-thumb{background:#242428;border-radius:99px}::-webkit-scrollbar-thumb:hover{background:#00ff88}
+    .cursor{width:12px;height:12px;background:#00ff88;border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transition:transform .15s,width .2s,height .2s,background .2s;transform:translate(-50%,-50%)}
+    .cursor-ring{width:36px;height:36px;border:1px solid rgba(0,255,136,.4);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transition:all .12s;transform:translate(-50%,-50%)}
+    body:has(a:hover) .cursor,body:has(button:hover) .cursor{width:20px;height:20px;background:#3d7eff}
+    body:has(a:hover) .cursor-ring,body:has(button:hover) .cursor-ring{width:52px;height:52px;border-color:rgba(61,126,255,.4)}
+    .glass{background:rgba(24,24,28,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.06)}
+    .volt-text{color:#00ff88}.arc-text{color:#3d7eff}
+    .volt-glow-sm{box-shadow:0 0 20px rgba(0,255,136,.25)}.arc-glow-sm{box-shadow:0 0 20px rgba(61,126,255,.25)}
+    .product-card{background:#18181c;border:1px solid #242428;border-radius:16px;overflow:hidden;transition:all .35s cubic-bezier(.25,.46,.45,.94);cursor:pointer;position:relative}
+    .product-card:hover{border-color:rgba(0,255,136,.3);transform:translateY(-8px);box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 30px rgba(0,255,136,.1)}
+    .product-card .quick-view{opacity:0;transform:translateY(10px);transition:all .25s ease}
+    .product-card:hover .quick-view{opacity:1;transform:translateY(0)}
+    .product-card .img-wrapper img{transition:transform .5s cubic-bezier(.25,.46,.45,.94)}
+    .product-card:hover .img-wrapper img{transform:scale(1.07)}
+    .badge-volt{background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);color:#00ff88;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:99px}
+    .badge-arc{background:rgba(61,126,255,.1);border:1px solid rgba(61,126,255,.3);color:#3d7eff;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:99px}
+    .badge-hot{background:rgba(255,60,60,.1);border:1px solid rgba(255,60,60,.3);color:#ff5a5a;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:99px}
+    .btn-volt{background:#00ff88;color:#0a0a0b;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:14px 32px;border:none;cursor:pointer;transition:all .25s;display:inline-flex;align-items:center;gap:8px}
+    .btn-volt:hover{background:#00cc6a;box-shadow:0 0 30px rgba(0,255,136,.4);transform:translateY(-2px)}
+    .btn-volt:active{transform:scale(.97)}
+    .btn-ghost{background:transparent;color:#f0f0f2;font-family:'Syne',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:13px 28px;border:1px solid #242428;cursor:pointer;transition:all .25s;display:inline-flex;align-items:center;gap:8px}
+    .btn-ghost:hover{border-color:rgba(0,255,136,.4);color:#00ff88;background:rgba(0,255,136,.05)}
+    .btn-ghost:active{transform:scale(.97)}
+    .btn-arc{background:#3d7eff;color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:14px 32px;border:none;cursor:pointer;transition:all .25s;display:inline-flex;align-items:center;gap:8px}
+    .btn-arc:hover{background:#2a5fd4;box-shadow:0 0 30px rgba(61,126,255,.4);transform:translateY(-2px)}
+    .btn-arc:active{transform:scale(.97)}
+    .hero-slide{position:absolute;inset:0;opacity:0;transition:opacity .8s ease;pointer-events:none}
+    .hero-slide.active{opacity:1;pointer-events:auto}
+    .nav-link{position:relative;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:#9090a0;transition:color .2s}
+    .nav-link::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:#00ff88;transition:width .25s}
+    .nav-link:hover{color:#f0f0f2}.nav-link:hover::after{width:100%}
+    .reveal{opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+    .ticker-wrap{overflow:hidden}
+    .ticker-content{display:flex;width:max-content;animation:marquee 30s linear infinite}
+    .stars{color:#f5a623;letter-spacing:2px}
+    .orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
+    .cat-card{border-radius:20px;border:1px solid #242428;overflow:hidden;position:relative;cursor:pointer;transition:all .35s}
+    .cat-card:hover{border-color:rgba(0,255,136,.25);transform:translateY(-6px)}
+    .cat-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,255,136,.04),transparent 60%);opacity:0;transition:opacity .3s;z-index:1}
+    .cat-card:hover::before{opacity:1}
+    .brand-logo{border:1px solid #242428;border-radius:12px;padding:20px 32px;display:flex;align-items:center;justify-content:center;transition:all .25s;cursor:pointer;background:#111113}
+    .brand-logo:hover{border-color:rgba(61,126,255,.3);background:rgba(61,126,255,.05)}
+    .input-styled{background:#18181c;border:1px solid #242428;border-radius:99px;color:#f0f0f2;font-family:'DM Sans',sans-serif;font-size:14px;padding:14px 24px;outline:none;transition:border-color .2s;width:100%}
+    .input-styled::placeholder{color:#55555f}.input-styled:focus{border-color:rgba(0,255,136,.4)}
+    .testi-card{background:#18181c;border:1px solid #242428;border-radius:16px;padding:28px;transition:all .3s}
+    .testi-card:hover{border-color:rgba(0,255,136,.2);transform:translateY(-4px)}
+    .mobile-menu{transform:translateX(100%);transition:transform .35s cubic-bezier(.25,.46,.45,.94)}
+    .mobile-menu.open{transform:translateX(0)}
+    .count-block{background:#18181c;border:1px solid #242428;border-radius:12px;padding:16px 20px;min-width:70px;text-align:center}
+    .img-placeholder{background:linear-gradient(135deg,#18181c,#242428);display:flex;align-items:center;justify-content:center;color:#3a3a40;font-size:11px}
+
+    /* ── Toast notifications ── */
+    #toast-container{position:fixed;bottom:24px;right:24px;z-index:9000;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+    .toast{background:#18181c;border:1px solid #242428;border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:12px;min-width:280px;max-width:340px;pointer-events:all;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+    .toast.success{border-color:rgba(0,255,136,.3)}
+    .toast.info{border-color:rgba(61,126,255,.3)}
+    .toast.warning{border-color:rgba(255,165,0,.3)}
+
+    /* ── Quick view modal ── */
+    #qv-modal{position:fixed;inset:0;z-index:8000;display:none;align-items:center;justify-content:center;padding:16px}
+    #qv-modal.open{display:flex}
+    #qv-overlay{position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px)}
+    #qv-box{position:relative;z-index:1;background:#18181c;border:1px solid #242428;border-radius:24px;width:100%;max-width:720px;overflow:hidden;animation:slideInUp .35s ease}
+
+    /* ── Wishlist heart ── */
+    .heart-btn.liked svg{fill:#ff5a5a;stroke:#ff5a5a}
+    .heart-btn{transition:all .2s}
+    .heart-btn:hover{transform:scale(1.15)}
+
+    /* ── Cart drawer ── */
+    #cartDrawer{position:fixed;inset-y:0;right:0;width:100%;max-width:380px;z-index:5000;background:rgba(18,18,20,.95);backdrop-filter:blur(20px);border-left:1px solid #242428;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(.25,.46,.45,.94)}
+    #cartDrawer.open{transform:translateX(0)}
+    #cartOverlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:4999;display:none}
+    #cartOverlay.open{display:block}
+
+    /* ── Qty controls ── */
+    .qty-minus,.qty-plus{width:28px;height:28px;border-radius:8px;border:1px solid #242428;background:transparent;color:#9090a0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;flex-shrink:0}
+    .qty-minus:hover,.qty-plus:hover{border-color:#00ff88;color:#00ff88;background:rgba(0,255,136,.08)}
+    .qty-minus:active,.qty-plus:active{transform:scale(.9)}
+
+    /* ── Newsletter success ── */
+    .nl-success{display:none}
+  </style>
+</head>
+<body class="bg-void">
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- ═══ PROMO TICKER ═══ -->
+<div style="height:32px;background:#00ff88;overflow:hidden;position:fixed;top:0;left:0;right:0;z-index:6000;display:flex;align-items:center">
+  <div class="ticker-content" style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0a0a0b;white-space:nowrap">
+    <span style="padding:0 48px">🚀 Frete Grátis acima de R$299</span>
+    <span style="padding:0 48px">⚡ Lançamento: iPhone 17 Pro já disponível</span>
+    <span style="padding:0 48px">🎁 Até 40% OFF em películas com compra de celular</span>
+    <span style="padding:0 48px">🔊 JBL Xtreme 4 — Novo modelo chegou!</span>
+    <span style="padding:0 48px">🛡️ Garantia estendida em todos os produtos</span>
+    <span style="padding:0 48px">🚀 Frete Grátis acima de R$299</span>
+    <span style="padding:0 48px">⚡ Lançamento: iPhone 17 Pro já disponível</span>
+    <span style="padding:0 48px">🎁 Até 40% OFF em películas com compra de celular</span>
+    <span style="padding:0 48px">🔊 JBL Xtreme 4 — Novo modelo chegou!</span>
+    <span style="padding:0 48px">🛡️ Garantia estendida em todos os produtos</span>
+  </div>
+</div>
+
+<!-- ═══ HEADER ═══ -->
+<header id="header" style="position:fixed;top:32px;left:0;right:0;z-index:5500;transition:all .3s">
+  <div class="glass" style="border-bottom:1px solid rgba(255,255,255,.06)">
+    <div style="max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:64px">
+
+      <!-- Logo -->
+      <a href="#home" style="display:flex;align-items:center;gap:8px;text-decoration:none">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:32px;height:32px">
+          <path d="M16 2L29 9V23L16 30L3 23V9L16 2Z" stroke="#00ff88" stroke-width="1.5" fill="rgba(0,255,136,0.08)"/>
+          <path d="M16 8L22 11.5V18.5L16 22L10 18.5V11.5L16 8Z" fill="#00ff88"/>
+          <path d="M16 12V20M12 14L20 18M12 18L20 14" stroke="#0a0a0b" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:#f0f0f2">Tech<span style="color:#00ff88">Vibe</span></span>
+      </a>
+
+      <!-- Nav -->
+      <nav style="display:flex;align-items:center;gap:32px" class="hidden lg:flex">
+        <a href="#home" class="nav-link">Home</a>
+        <div style="position:relative" class="group">
+          <a href="#categorias" class="nav-link" style="display:flex;align-items:center;gap:4px">
+            Produtos
+            <svg style="width:12px;height:12px;transition:transform .2s" class="group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </a>
+          <div class="glass" style="position:absolute;top:32px;left:0;border-radius:16px;padding:12px;width:220px;opacity:0;visibility:hidden;transition:all .2s;transform:translateY(4px)" class="group-hover:opacity-100 group-hover:visible group-hover:translate-y-0" id="megaMenu">
+            <a href="#categorias" onclick="scrollTo('#categorias')" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;text-decoration:none;transition:background .2s" onmouseover="this.style.background='rgba(0,255,136,.08)'" onmouseout="this.style.background='transparent'">
+              <span style="font-size:20px">📱</span>
+              <div><div style="font-size:13px;font-weight:600;color:#f0f0f2;font-family:'DM Sans',sans-serif">Celulares</div><div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">iPhone, Samsung, Xiaomi</div></div>
+            </a>
+            <a href="#categorias" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;text-decoration:none;transition:background .2s" onmouseover="this.style.background='rgba(0,255,136,.08)'" onmouseout="this.style.background='transparent'">
+              <span style="font-size:20px">🛡️</span>
+              <div><div style="font-size:13px;font-weight:600;color:#f0f0f2;font-family:'DM Sans',sans-serif">Capas & Películas</div><div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">Proteção premium</div></div>
+            </a>
+            <a href="#categorias" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;text-decoration:none;transition:background .2s" onmouseover="this.style.background='rgba(0,255,136,.08)'" onmouseout="this.style.background='transparent'">
+              <span style="font-size:20px">🔊</span>
+              <div><div style="font-size:13px;font-weight:600;color:#f0f0f2;font-family:'DM Sans',sans-serif">Caixas de Som</div><div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">Bluetooth & Soundbars</div></div>
+            </a>
+          </div>
+        </div>
+        <a href="#ofertas" class="nav-link">Ofertas</a>
+        <a href="#marcas" class="nav-link">Marcas</a>
+        <a href="#sobre" class="nav-link">Sobre</a>
+        <a href="#contato" class="nav-link">Contato</a>
+      </nav>
+
+      <!-- Actions -->
+      <div style="display:flex;align-items:center;gap:8px">
+        <button id="searchToggle" title="Buscar" style="width:36px;height:36px;border-radius:10px;border:1px solid #242428;background:transparent;color:#9090a0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s" onmouseover="this.style.borderColor='rgba(0,255,136,.4)';this.style.color='#00ff88'" onmouseout="this.style.borderColor='#242428';this.style.color='#9090a0'">
+          <svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </button>
+        <button id="wishlistHeaderBtn" title="Favoritos" style="width:36px;height:36px;border-radius:10px;border:1px solid #242428;background:transparent;color:#9090a0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative" onmouseover="this.style.borderColor='rgba(255,90,90,.4)';this.style.color='#ff5a5a'" onmouseout="this.style.borderColor='#242428';this.style.color='#9090a0'">
+          <svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          <span id="wishlistCount" style="position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:#ff5a5a;border-radius:50%;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:#fff;display:none;align-items:center;justify-content:center">0</span>
+        </button>
+        <button id="accountBtn" title="Minha conta" style="width:36px;height:36px;border-radius:10px;border:1px solid #242428;background:transparent;color:#9090a0;cursor:pointer;display:none;align-items:center;justify-content:center;transition:all .2s" class="sm:flex" onmouseover="this.style.borderColor='rgba(61,126,255,.4)';this.style.color='#3d7eff'" onmouseout="this.style.borderColor='#242428';this.style.color='#9090a0'">
+          <svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        </button>
+        <button id="cartBtn" title="Carrinho" style="width:36px;height:36px;border-radius:10px;border:1px solid #242428;background:transparent;color:#9090a0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative" onmouseover="this.style.borderColor='rgba(0,255,136,.4)';this.style.color='#00ff88'" onmouseout="this.style.borderColor='#242428';this.style.color='#9090a0'">
+          <svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span id="cartCount" style="position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:#00ff88;border-radius:50%;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:#0a0a0b;display:flex;align-items:center;justify-content:center">0</span>
+        </button>
+        <button id="menuBtn" title="Menu" style="width:36px;height:36px;border-radius:10px;border:1px solid #242428;background:transparent;color:#9090a0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-left:4px" class="lg:hidden">
+          <svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search bar dropdown -->
+    <div id="searchBar" style="display:none;border-top:1px solid #242428">
+      <div style="max-width:1280px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:12px">
+        <svg style="width:16px;height:16px;color:#55555f;flex-shrink:0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input id="searchInput" type="text" placeholder="Buscar smartphones, capas, caixas de som..." style="flex:1;background:transparent;border:none;outline:none;color:#f0f0f2;font-family:'DM Sans',sans-serif;font-size:14px" />
+        <kbd style="background:#242428;border-radius:6px;padding:2px 8px;font-size:11px;color:#9090a0;cursor:pointer" id="closeSearchKbd">ESC</kbd>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Menu -->
+<div id="mobileMenu" class="mobile-menu" style="position:fixed;inset-y:0;right:0;width:300px;z-index:5600;background:rgba(17,17,19,.98);backdrop-filter:blur(20px);border-left:1px solid #242428;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #242428">
+    <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:#f0f0f2">Tech<span style="color:#00ff88">Vibe</span></span>
+    <button id="closeMenu" style="width:32px;height:32px;border-radius:10px;border:1px solid #242428;background:transparent;color:#9090a0;cursor:pointer;display:flex;align-items:center;justify-content:center">
+      <svg style="width:14px;height:14px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <nav style="flex:1;padding:20px 16px;display:flex;flex-direction:column;gap:4px">
+    <a href="#home" class="mob-link" style="padding:12px 16px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;color:#9090a0;text-decoration:none;transition:all .2s;display:block" onmouseover="this.style.background='rgba(0,255,136,.08)';this.style.color='#f0f0f2'" onmouseout="this.style.background='transparent';this.style.color='#9090a0'">Home</a>
+    <a href="#categorias" class="mob-link" style="padding:12px 16px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;color:#9090a0;text-decoration:none;transition:all .2s;display:block" onmouseover="this.style.background='rgba(0,255,136,.08)';this.style.color='#f0f0f2'" onmouseout="this.style.background='transparent';this.style.color='#9090a0'">📱 Celulares</a>
+    <a href="#categorias" class="mob-link" style="padding:12px 16px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;color:#9090a0;text-decoration:none;transition:all .2s;display:block" onmouseover="this.style.background='rgba(0,255,136,.08)';this.style.color='#f0f0f2'" onmouseout="this.style.background='transparent';this.style.color='#9090a0'">🛡️ Capas & Películas</a>
+    <a href="#categorias" class="mob-link" style="padding:12px 16px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;color:#9090a0;text-decoration:none;transition:all .2s;display:block" onmouseover="this.style.background='rgba(0,255,136,.08)';this.style.color='#f0f0f2'" onmouseout="this.style.background='transparent';this.style.color='#9090a0'">🔊 Caixas de Som</a>
+    <a href="#ofertas" class="mob-link" style="padding:12px 16px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;color:#9090a0;text-decoration:none;transition:all .2s;display:block" onmouseover="this.style.background='rgba(0,255,136,.08)';this.style.color='#f0f0f2'" onmouseout="this.style.background='transparent';this.style.color='#9090a0'">⚡ Ofertas</a>
+    <a href="#sobre" class="mob-link" style="padding:12px 16px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;color:#9090a0;text-decoration:none;transition:all .2s;display:block" onmouseover="this.style.background='rgba(0,255,136,.08)';this.style.color='#f0f0f2'" onmouseout="this.style.background='transparent';this.style.color='#9090a0'">Sobre Nós</a>
+    <a href="#contato" class="mob-link" style="padding:12px 16px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;color:#9090a0;text-decoration:none;transition:all .2s;display:block" onmouseover="this.style.background='rgba(0,255,136,.08)';this.style.color='#f0f0f2'" onmouseout="this.style.background='transparent';this.style.color='#9090a0'">Contato</a>
+  </nav>
+  <div style="padding:20px 16px;border-top:1px solid #242428;display:flex;flex-direction:column;gap:10px">
+    <button class="btn-volt" style="width:100%;justify-content:center" onclick="openCart()">🛒 Carrinho (<span id="cartCountMobile">0</span>)</button>
+    <button class="btn-ghost" style="width:100%;justify-content:center" onclick="showToast('Em breve: área do cliente!','info')">👤 Minha Conta</button>
+  </div>
+</div>
+
+<div style="height:96px"></div><!-- Spacer: ticker 32 + header 64 -->
+
+<!-- ═══ HERO ═══ -->
+<section id="home" style="position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;background:#0a0a0b">
+  <div style="position:absolute;inset:0;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M 60 0 L 0 0 0 60' fill='none' stroke='%23242428' stroke-width='0.5'/%3E%3C/svg%3E\");z-index:0"></div>
+  <div class="orb" style="width:500px;height:500px;background:#00ff88;opacity:.07;top:-100px;left:-150px"></div>
+  <div class="orb" style="width:400px;height:400px;background:#3d7eff;opacity:.07;bottom:-50px;right:-100px"></div>
+
+  <div style="position:relative;z-index:1;width:100%;min-height:calc(100vh - 96px)">
+    <!-- Slide 1 -->
+    <div class="hero-slide active" id="slide-0">
+      <div style="max-width:1280px;margin:0 auto;padding:80px 24px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;min-height:calc(100vh - 96px)" class="lg:grid-cols-2 grid-cols-1">
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div class="badge-volt" style="display:inline-flex;width:fit-content">✦ Lançamento 2025</div>
+          <h1 style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(40px,6vw,72px);line-height:1;color:#f0f0f2;margin:0">O Futuro<br/><span style="color:#00ff88">na Palma</span><br/>da Mão</h1>
+          <p style="font-family:'DM Sans',sans-serif;color:#9090a0;font-size:18px;max-width:440px;line-height:1.7;margin:0">iPhone 17 Pro. Câmera de 60MP, chip A20, titanium design. A revolução chegou primeiro na TechVibe.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+            <!-- ✅ Botão funcional: adiciona ao carrinho e rola para produtos -->
+            <button class="btn-volt" onclick="addToCart({id:1,name:'iPhone 17 Pro 256GB',price:8499,emoji:'📱',color:'Titan Natural'});scrollToSection('#mais-vendidos')">
+              Ver Agora
+              <svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </button>
+            <!-- ✅ Rola até categorias -->
+            <button class="btn-ghost" onclick="scrollToSection('#categorias')">Saiba Mais</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:32px;padding-top:16px;border-top:1px solid #242428">
+            <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:24px;color:#f0f0f2">12K+</div><div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">Clientes satisfeitos</div></div>
+            <div style="width:1px;height:32px;background:#242428"></div>
+            <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:24px;color:#f0f0f2">4.9 ★</div><div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">Avaliação média</div></div>
+            <div style="width:1px;height:32px;background:#242428"></div>
+            <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:24px;color:#f0f0f2">72h</div><div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">Entrega expressa</div></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;align-items:center;position:relative">
+          <!-- ════ IMAGEM HERO 1 ════
+               COMO COLOCAR: Substitua o bloco abaixo pelo <img> da sua imagem.
+               Exemplo: <img src="imagens/iphone17-pro.png" alt="iPhone 17 Pro" style="width:280px;object-fit:contain;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 0 60px rgba(0,255,136,0.3))">
+               DICA: Use imagem PNG com fundo transparente para melhor resultado.
+               Tamanho ideal: 600x800px, PNG transparente.
+          ════ -->
+          <div style="position:relative" class="animate-float">
+            <div style="position:absolute;inset:0;background:#00ff88;border-radius:50%;opacity:.08;filter:blur(60px);transform:scale(.8)"></div>
+            <div style="position:relative;width:260px;height:520px;border-radius:48px;background:linear-gradient(135deg,#18181c,#111113);border:1px solid #3a3a40;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.6)">
+              <div style="position:absolute;inset:6px;border-radius:40px;background:linear-gradient(180deg,#1a1a2e,#0a0a1a);overflow:hidden">
+                <div style="display:flex;justify-content:space-between;padding:12px 20px;font-size:11px;color:#9090a0;font-family:'DM Sans',sans-serif"><span>9:41</span><span>●●● ▮▮ ⚡</span></div>
+                <div style="margin:4px auto 0;width:80px;height:16px;background:#000;border-radius:99px"></div>
+                <div style="padding:12px;margin-top:8px;display:flex;flex-direction:column;gap:10px">
+                  <div style="background:linear-gradient(135deg,rgba(0,255,136,.15),rgba(61,126,255,.1));border-radius:16px;padding:12px;border:1px solid rgba(0,255,136,.2)">
+                    <div style="font-size:9px;color:#00ff88;font-family:'Syne',sans-serif;font-weight:700;letter-spacing:.1em">NEW</div>
+                    <div style="font-size:13px;font-family:'Syne',sans-serif;font-weight:800;color:#f0f0f2;margin-top:2px">iPhone 17 Pro</div>
+                    <div style="font-size:10px;color:#9090a0;font-family:'DM Sans',sans-serif">Titanium Space Black</div>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <div style="background:#18181c;border-radius:12px;padding:10px;border:1px solid #242428;text-align:center"><div style="font-size:16px">📸</div><div style="font-size:10px;font-family:'Syne',sans-serif;font-weight:700;color:#f0f0f2">60MP</div></div>
+                    <div style="background:#18181c;border-radius:12px;padding:10px;border:1px solid #242428;text-align:center"><div style="font-size:16px">⚡</div><div style="font-size:10px;font-family:'Syne',sans-serif;font-weight:700;color:#f0f0f2">A20</div></div>
+                    <div style="background:#18181c;border-radius:12px;padding:10px;border:1px solid #242428;text-align:center"><div style="font-size:16px">🔋</div><div style="font-size:10px;font-family:'Syne',sans-serif;font-weight:700;color:#f0f0f2">36h</div></div>
+                    <div style="background:#18181c;border-radius:12px;padding:10px;border:1px solid #242428;text-align:center"><div style="font-size:16px">💾</div><div style="font-size:10px;font-family:'Syne',sans-serif;font-weight:700;color:#f0f0f2">1TB</div></div>
+                  </div>
+                  <div style="background:#00ff88;border-radius:12px;padding:10px;text-align:center"><div style="font-size:11px;font-family:'Syne',sans-serif;font-weight:800;color:#0a0a0b">A partir de R$8.499</div></div>
+                </div>
+              </div>
+              <div style="position:absolute;left:0;top:90px;width:3px;height:28px;background:#3a3a40;border-radius:0 4px 4px 0"></div>
+              <div style="position:absolute;left:0;top:128px;width:3px;height:44px;background:#3a3a40;border-radius:0 4px 4px 0"></div>
+              <div style="position:absolute;right:0;top:108px;width:3px;height:56px;background:#3a3a40;border-radius:4px 0 0 4px"></div>
+            </div>
+          </div>
+          <!-- Floating badge 1 -->
+          <div class="glass" style="position:absolute;top:30px;right:-20px;border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:10px;animation:float 6s ease-in-out infinite;animation-delay:.5s">
+            <span style="font-size:20px">⭐</span>
+            <div><div style="font-size:12px;font-family:'Syne',sans-serif;font-weight:700;color:#f0f0f2">4.9/5.0</div><div style="font-size:10px;color:#55555f;font-family:'DM Sans',sans-serif">2.1k reviews</div></div>
+          </div>
+          <!-- Floating badge 2 -->
+          <div class="glass" style="position:absolute;bottom:80px;left:-20px;border:1px solid rgba(0,255,136,.2);border-radius:16px;padding:12px 16px;display:flex;align-items:center;gap:10px;animation:float 6s ease-in-out infinite;animation-delay:1s">
+            <div style="width:32px;height:32px;background:rgba(0,255,136,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px">🚀</div>
+            <div><div style="font-size:12px;font-family:'Syne',sans-serif;font-weight:700;color:#00ff88">Entrega Rápida</div><div style="font-size:10px;color:#55555f;font-family:'DM Sans',sans-serif">Receba em 72h</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="hero-slide" id="slide-1">
+      <div style="max-width:1280px;margin:0 auto;padding:80px 24px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;min-height:calc(100vh - 96px)">
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div class="badge-arc" style="display:inline-flex;width:fit-content">🔊 Audio Premium</div>
+          <h1 style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(40px,6vw,72px);line-height:1;color:#f0f0f2;margin:0">Som que<br/><span style="color:#3d7eff">Você</span><br/>Sente</h1>
+          <p style="font-family:'DM Sans',sans-serif;color:#9090a0;font-size:18px;max-width:440px;line-height:1.7;margin:0">JBL Xtreme 4. Baixo profundo, 24h de bateria, IPX7. Música sem limites, em qualquer lugar.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:12px">
+            <button class="btn-arc" onclick="scrollToSection('#categorias')">Ver Coleção <svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></button>
+            <button class="btn-ghost" onclick="scrollToSection('#mais-vendidos')">Comparar Modelos</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;align-items:center">
+          <!-- ════ IMAGEM HERO 2 ════
+               Substitua por: <img src="imagens/jbl-xtreme4.png" alt="JBL Xtreme 4" style="width:320px;object-fit:contain;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 0 60px rgba(61,126,255,0.4))">
+               Tamanho ideal: 700x500px, PNG transparente.
+          ════ -->
+          <div style="position:relative" class="animate-float">
+            <div style="position:absolute;inset:0;background:#3d7eff;border-radius:50%;opacity:.1;filter:blur(60px)"></div>
+            <div style="width:280px;height:220px;border-radius:28px;background:linear-gradient(135deg,#18181c,#111113);border:1px solid #242428;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;box-shadow:0 40px 80px rgba(0,0,0,.6)">
+              <div style="width:120px;height:120px;background:rgba(61,126,255,.1);border-radius:20px;border:1px solid rgba(61,126,255,.3);display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(61,126,255,.2)">
+                <svg style="width:60px;height:60px;color:#3d7eff" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.536 8.464a5 5 0 010 7.072M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              </div>
+              <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:#f0f0f2">JBL Xtreme 4</div>
+              <div style="color:#3d7eff;font-family:'Syne',sans-serif;font-weight:700">R$ 1.299</div>
+              <div style="display:flex;align-items:flex-end;justify-content:center;gap:3px;height:28px">
+                <div style="width:3px;background:#3d7eff;border-radius:99px;height:40%;animation:pulse 1.2s ease infinite"></div>
+                <div style="width:3px;background:#3d7eff;border-radius:99px;height:80%;animation:pulse 1.2s ease infinite;animation-delay:.1s"></div>
+                <div style="width:3px;background:#3d7eff;border-radius:99px;height:60%;animation:pulse 1.2s ease infinite;animation-delay:.2s"></div>
+                <div style="width:3px;background:#3d7eff;border-radius:99px;height:100%;animation:pulse 1.2s ease infinite;animation-delay:.3s"></div>
+                <div style="width:3px;background:#3d7eff;border-radius:99px;height:75%;animation:pulse 1.2s ease infinite;animation-delay:.4s"></div>
+                <div style="width:3px;background:#3d7eff;border-radius:99px;height:55%;animation:pulse 1.2s ease infinite;animation-delay:.5s"></div>
+                <div style="width:3px;background:#3d7eff;border-radius:99px;height:90%;animation:pulse 1.2s ease infinite;animation-delay:.6s"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="hero-slide" id="slide-2">
+      <div style="max-width:1280px;margin:0 auto;padding:80px 24px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;min-height:calc(100vh - 96px)">
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div class="badge-volt" style="display:inline-flex;width:fit-content">🛡️ Proteção Premium</div>
+          <h1 style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(40px,6vw,72px);line-height:1;color:#f0f0f2;margin:0">Proteja<br/>com <span style="color:#00ff88">Estilo</span><br/>e Atitude</h1>
+          <p style="font-family:'DM Sans',sans-serif;color:#9090a0;font-size:18px;max-width:440px;line-height:1.7;margin:0">Capas MagSafe, películas de hidrogel e vidro 9H. Proteção máxima sem abrir mão do design.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:12px">
+            <button class="btn-volt" onclick="scrollToSection('#mais-vendidos')">Ver Capas <svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></button>
+            <button class="btn-ghost" onclick="scrollToSection('#lancamentos')">Ver Películas</button>
+          </div>
+          <p style="font-family:'DM Sans',sans-serif;font-size:13px;color:#55555f;margin:0">Mais de 200 modelos compatíveis · Desde R$29,90</p>
+        </div>
+        <div style="display:flex;justify-content:center;align-items:center">
+          <!-- ════ IMAGEM HERO 3 ════
+               Substitua por: <img src="imagens/capas-hero.png" alt="Capas Premium" style="width:320px;object-fit:contain;animation:float 6s ease-in-out infinite">
+          ════ -->
+          <div style="position:relative" class="animate-float" style="animation-delay:.3s">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div style="width:110px;height:155px;border-radius:20px;background:linear-gradient(135deg,rgba(0,255,136,.15),transparent);border:1px solid rgba(0,255,136,.3);display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 20px 40px rgba(0,0,0,.5)">📱</div>
+              <div style="width:110px;height:155px;border-radius:20px;background:linear-gradient(135deg,rgba(61,126,255,.15),transparent);border:1px solid rgba(61,126,255,.3);display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 20px 40px rgba(0,0,0,.5);margin-top:24px">🛡️</div>
+              <div style="width:110px;height:155px;border-radius:20px;background:linear-gradient(135deg,rgba(168,85,247,.15),transparent);border:1px solid rgba(168,85,247,.3);display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 20px 40px rgba(0,0,0,.5);margin-top:-24px">✨</div>
+              <div style="width:110px;height:155px;border-radius:20px;background:linear-gradient(135deg,rgba(249,115,22,.15),transparent);border:1px solid rgba(249,115,22,.3);display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 20px 40px rgba(0,0,0,.5)">🎨</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide dots -->
+    <div style="position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:10">
+      <button class="slide-dot" data-index="0" style="width:24px;height:6px;border-radius:99px;background:#00ff88;border:none;cursor:pointer;transition:all .3s;padding:0"></button>
+      <button class="slide-dot" data-index="1" style="width:6px;height:6px;border-radius:99px;background:#3a3a40;border:none;cursor:pointer;transition:all .3s;padding:0"></button>
+      <button class="slide-dot" data-index="2" style="width:6px;height:6px;border-radius:99px;background:#3a3a40;border:none;cursor:pointer;transition:all .3s;padding:0"></button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CATEGORIAS ═══ -->
+<section id="categorias" style="padding:80px 0;background:#111113;position:relative;overflow:hidden">
+  <div class="orb" style="width:300px;height:300px;background:#00ff88;opacity:.04;top:-80px;right:-80px"></div>
+  <div style="max-width:1280px;margin:0 auto;padding:0 24px">
+    <div class="reveal" style="text-align:center;margin-bottom:48px">
+      <div class="badge-volt" style="display:inline-flex;margin-bottom:12px">Explorar</div>
+      <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(32px,4vw,48px);color:#f0f0f2;margin:0">Nossas <span style="color:#00ff88">Categorias</span></h2>
+      <p style="font-family:'DM Sans',sans-serif;color:#9090a0;margin-top:12px;max-width:480px;margin-left:auto;margin-right:auto">Tudo que você precisa para equipar e proteger seu universo tech.</p>
+    </div>
+    <div class="reveal" style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+      <!-- Cat 1 -->
+      <div class="cat-card" style="height:280px;background:linear-gradient(135deg,#18181c,#111113)" onclick="scrollToSection('#mais-vendidos');filterProducts('celulares')">
+        <!-- ════ IMAGEM CATEGORIA ════
+             Para colocar uma imagem de fundo na categoria, adicione:
+             style="background-image:url('imagens/categoria-celulares.jpg');background-size:cover;background-position:center"
+             (mantenha o overlay escuro que já existe)
+        ════ -->
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,255,136,.06),transparent);z-index:2;opacity:0;transition:opacity .3s" class="cat-overlay"></div>
+        <div style="position:absolute;top:20px;left:20px;z-index:3">
+          <div class="badge-volt" style="margin-bottom:10px">Smartphones</div>
+          <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:22px;color:#f0f0f2;margin:0 0 8px">Celulares</h3>
+          <p style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;margin:0 0 14px;max-width:200px">iPhone, Samsung Galaxy, Xiaomi, Motorola</p>
+          <button class="btn-volt" style="font-size:11px;padding:10px 20px">Ver todos <svg style="width:12px;height:12px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></button>
+        </div>
+        <div style="position:absolute;bottom:0;right:0;font-size:90px;opacity:.15;z-index:1;transition:all .3s">📱</div>
+      </div>
+      <!-- Cat 2 -->
+      <div class="cat-card" style="height:280px;background:linear-gradient(135deg,#18181c,#111113)" onclick="scrollToSection('#mais-vendidos');filterProducts('capas')">
+        <div style="position:absolute;top:20px;left:20px;z-index:3">
+          <div class="badge-arc" style="margin-bottom:10px">Proteção</div>
+          <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:22px;color:#f0f0f2;margin:0 0 8px">Capas & Películas</h3>
+          <p style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;margin:0 0 14px;max-width:200px">MagSafe, hidrogel 9H, vidro temperado</p>
+          <button class="btn-arc" style="font-size:11px;padding:10px 20px">Ver todos <svg style="width:12px;height:12px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></button>
+        </div>
+        <div style="position:absolute;bottom:0;right:0;font-size:90px;opacity:.15;z-index:1">🛡️</div>
+      </div>
+      <!-- Cat 3 -->
+      <div class="cat-card" style="height:280px;background:linear-gradient(135deg,#18181c,#111113)" onclick="scrollToSection('#mais-vendidos');filterProducts('audio')">
+        <div style="position:absolute;top:20px;left:20px;z-index:3">
+          <div style="display:inline-flex;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.3);color:#a855f7;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:99px;margin-bottom:10px">Audio</div>
+          <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:22px;color:#f0f0f2;margin:0 0 8px">Caixas de Som</h3>
+          <p style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;margin:0 0 14px;max-width:200px">JBL, Sony, Bose — portáteis e soundbars</p>
+          <button style="font-size:11px;padding:10px 20px;background:#a855f7;color:#fff;font-family:'Syne',sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .25s" onmouseover="this.style.background='#9333ea';this.style.transform='translateY(-2px)'" onmouseout="this.style.background='#a855f7';this.style.transform='translateY(0)'">Ver todos <svg style="width:12px;height:12px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></button>
+        </div>
+        <div style="position:absolute;bottom:0;right:0;font-size:90px;opacity:.15;z-index:1">🔊</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MAIS VENDIDOS ═══ -->
+<section id="mais-vendidos" style="padding:80px 0;background:#0a0a0b;position:relative">
+  <div class="orb" style="width:400px;height:400px;background:#3d7eff;opacity:.04;top:0;left:50%;transform:translateX(-50%)"></div>
+  <div style="max-width:1280px;margin:0 auto;padding:0 24px">
+    <div class="reveal" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:32px;flex-wrap:wrap">
+      <div>
+        <div class="badge-volt" style="display:inline-flex;margin-bottom:10px">Mais Pedidos</div>
+        <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(32px,4vw,48px);color:#f0f0f2;margin:0">Mais <span style="color:#00ff88">Vendidos</span></h2>
+      </div>
+      <a href="#" onclick="showToast('Todos os produtos em breve!','info');return false" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;display:flex;align-items:center;gap:6px;margin-top:8px;transition:color .2s" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#9090a0'">Ver todos <svg style="width:14px;height:14px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></a>
+    </div>
+    <!-- Filter tabs -->
+    <div class="reveal" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px" id="filterTabs">
+      <button class="filter-tab active-tab" data-cat="todos" style="padding:8px 18px;border-radius:10px;background:#00ff88;color:#0a0a0b;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border:none;cursor:pointer;transition:all .25s">Todos</button>
+      <button class="filter-tab" data-cat="celulares" style="padding:8px 18px;border-radius:10px;background:#18181c;border:1px solid #242428;color:#9090a0;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .25s">Celulares</button>
+      <button class="filter-tab" data-cat="capas" style="padding:8px 18px;border-radius:10px;background:#18181c;border:1px solid #242428;color:#9090a0;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .25s">Capas</button>
+      <button class="filter-tab" data-cat="peliculas" style="padding:8px 18px;border-radius:10px;background:#18181c;border:1px solid #242428;color:#9090a0;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .25s">Películas</button>
+      <button class="filter-tab" data-cat="audio" style="padding:8px 18px;border-radius:10px;background:#18181c;border:1px solid #242428;color:#9090a0;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .25s">Caixas de Som</button>
+    </div>
+    <!-- Grid -->
+    <div class="reveal" id="productsGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px">
+
+      <!-- ════════════════════════════════════
+           COMO ADICIONAR IMAGENS NOS CARDS:
+           
+           Dentro de cada .product-card, há um div com class "img-wrapper".
+           Para adicionar sua imagem, substitua o conteúdo do img-wrapper por:
+           
+           <img src="sua-imagem.jpg" alt="Nome do produto"
+                style="width:100%;height:100%;object-fit:cover">
+           
+           ou use background:
+           style="background-image:url('sua-imagem.jpg');background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#18181c"
+           
+           FONTES GRATUITAS DE IMAGENS:
+           • Fabricante oficial (apple.com, samsung.com, jbl.com)
+           • Unsplash.com (busque: "smartphone", "bluetooth speaker")
+           • Freepik.com (busque: "phone mockup")
+           • Remove.bg para remover fundo
+      ════════════════════════════════════ -->
+
+      <!-- Produto 1 -->
+      <div class="product-card" data-cat="celulares" data-id="1">
+        <div class="img-wrapper" style="height:200px;background:linear-gradient(135deg,#1a1a20,#242428);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+          <img src="https://i.pinimg.com/736x/98/05/ca/9805ca88aae4f9f2217d000027a21ba0.jpg" alt="Samsung S25 Ultra" style="width:100%;height:150%;object-fit:contain;padding:30px"> -->
+          <div style="position:absolute;top:10px;left:10px"><span class="badge-hot">HOT</span></div>
+          <button class="heart-btn" data-id="1" data-name="Samsung Galaxy S25 Ultra" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #242428;background:#18181c;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s">
+            <svg style="width:14px;height:14px;color:#9090a0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+          <button class="quick-view" onclick="openQuickView(1)" style="position:absolute;bottom:10px;left:10px;right:10px;padding:8px;background:rgba(18,18,20,.8);border:1px solid #242428;border-radius:10px;color:#f0f0f2;font-family:'Syne',sans-serif;font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .25s;backdrop-filter:blur(8px)">Quick View</button>
+        </div>
+        <div style="padding:16px">
+          <div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:4px">Samsung</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#f0f0f2;line-height:1.3;margin-bottom:8px">Galaxy S25 Ultra 512GB</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:10px"><span class="stars" style="font-size:11px">★★★★★</span><span style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">(847)</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#00ff88">R$7.299</div><div style="font-size:11px;color:#55555f;text-decoration:line-through;font-family:'DM Sans',sans-serif">R$8.999</div></div>
+            <button onclick="addToCart({id:1,name:'Samsung Galaxy S25 Ultra 512GB',price:7299,emoji:'📱',color:'Phantom Black'})" style="width:32px;height:32px;border-radius:10px;background:#00ff88;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0" onmouseover="this.style.background='#00cc6a';this.style.transform='scale(1.1)'" onmouseout="this.style.background='#00ff88';this.style.transform='scale(1)'">
+              <svg style="width:16px;height:16px;color:#0a0a0b" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Produto 2 -->
+      <div class="product-card" data-cat="audio" data-id="2">
+        <div class="img-wrapper" style="height:200px;background:linear-gradient(135deg,#1a1a20,#242428);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+          <img src="https://i.pinimg.com/736x/ef/fe/92/effe92a4a5fd148312bf163e1f80fc1e.jpg" alt="JBL Flip 7" style="width:100%;height:140%;object-fit:contain;padding:20px"> -->
+          <div style="position:absolute;top:10px;left:10px"><span class="badge-arc">NOVO</span></div>
+          <button class="heart-btn" data-id="2" data-name="JBL Flip 7" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #242428;background:#18181c;display:flex;align-items:center;justify-content:center;cursor:pointer">
+            <svg style="width:14px;height:14px;color:#9090a0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+          <button class="quick-view" onclick="openQuickView(2)" style="position:absolute;bottom:10px;left:10px;right:10px;padding:8px;background:rgba(18,18,20,.8);border:1px solid #242428;border-radius:10px;color:#f0f0f2;font-family:'Syne',sans-serif;font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px)">Quick View</button>
+        </div>
+        <div style="padding:16px">
+          <div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:4px">JBL</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#f0f0f2;line-height:1.3;margin-bottom:8px">Flip 7 Bluetooth IPX7</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:10px"><span class="stars" style="font-size:11px">★★★★★</span><span style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">(523)</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#00ff88">R$699</div><div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">ou 12x R$58</div></div>
+            <button onclick="addToCart({id:2,name:'JBL Flip 7 Bluetooth IPX7',price:699,emoji:'🔊',color:'Squad Blue'})" style="width:32px;height:32px;border-radius:10px;background:#00ff88;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s" onmouseover="this.style.background='#00cc6a'" onmouseout="this.style.background='#00ff88'">
+              <svg style="width:16px;height:16px;color:#0a0a0b" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Produto 3 -->
+      <div class="product-card" data-cat="celulares" data-id="3">
+        <div class="img-wrapper" style="height:200px;background:linear-gradient(135deg,#1a1a20,#242428);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+          <img src="https://i.pinimg.com/1200x/81/11/9f/81119ff5e0f093a0541e78aba654384a.jpg" alt="Capa MagSafe" style="width:100%;height:160%;object-fit:contain;padding:20px"> -->
+          <div style="position:absolute;top:10px;left:10px"><span class="badge-volt">-30%</span></div>
+          <button class="heart-btn" data-id="3" data-name="Moto Edge 60 Pro 200MP" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #242428;background:#18181c;display:flex;align-items:center;justify-content:center;cursor:pointer">
+            <svg style="width:14px;height:14px;color:#9090a0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+          <button class="quick-view" onclick="openQuickView(3)" style="position:absolute;bottom:10px;left:10px;right:10px;padding:8px;background:rgba(18,18,20,.8);border:1px solid #242428;border-radius:10px;color:#f0f0f2;font-family:'Syne',sans-serif;font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px)">Quick View</button>
+        </div>
+        <div style="padding:16px">
+          <div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:4px">Motorola</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#f0f0f2;line-height:1.3;margin-bottom:8px">Moto Edge 60 Pro 200MP</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:10px"><span class="stars" style="font-size:11px">★★★★☆</span><span style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">(312)</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#00ff88">R$189</div><div style="font-size:11px;color:#55555f;text-decoration:line-through;font-family:'DM Sans',sans-serif">R$3.239</div></div>
+            <button onclick="addToCart({id:3,name:'Moto Edge 60 Pro 200MP',price:189,emoji:'�',color:'Vegan Leather Green'})" style="width:32px;height:32px;border-radius:10px;background:#00ff88;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s" onmouseover="this.style.background='#00cc6a'" onmouseout="this.style.background='#00ff88'">
+              <svg style="width:16px;height:16px;color:#0a0a0b" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Produto 4 -->
+      <div class="product-card" data-cat="celulares" data-id="4">
+        <div class="img-wrapper" style="height:200px;background:linear-gradient(135deg,#1a1a20,#242428);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+          <img src="https://i.pinimg.com/1200x/e2/7f/5c/e27f5c0c1d67e713c9c20b7c93c87e13.jpg" alt="Xiaomi 15 Ultra" style="width:100%;height:150%;object-fit:contain;padding:20px"> -->
+          <div style="position:absolute;top:10px;left:10px"><span class="badge-hot">TOP</span></div>
+          <button class="heart-btn" data-id="4" data-name="Xiaomi 15 Ultra" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #242428;background:#18181c;display:flex;align-items:center;justify-content:center;cursor:pointer">
+            <svg style="width:14px;height:14px;color:#9090a0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+          <button class="quick-view" onclick="openQuickView(4)" style="position:absolute;bottom:10px;left:10px;right:10px;padding:8px;background:rgba(18,18,20,.8);border:1px solid #242428;border-radius:10px;color:#f0f0f2;font-family:'Syne',sans-serif;font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px)">Quick View</button>
+        </div>
+        <div style="padding:16px">
+          <div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:4px">Xiaomi</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#f0f0f2;line-height:1.3;margin-bottom:8px">Xiaomi 15 Ultra 16/512GB</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:10px"><span class="stars" style="font-size:11px">★★★★★</span><span style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">(691)</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#00ff88">R$5.499</div><div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">12x sem juros</div></div>
+            <button onclick="addToCart({id:4,name:'Xiaomi 15 Ultra 16/512GB',price:5499,emoji:'📱',color:'Black'})" style="width:32px;height:32px;border-radius:10px;background:#00ff88;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s" onmouseover="this.style.background='#00cc6a'" onmouseout="this.style.background='#00ff88'">
+              <svg style="width:16px;height:16px;color:#0a0a0b" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Produto 5 -->
+      <div class="product-card" data-cat="peliculas" data-id="5">
+        <div class="img-wrapper" style="height:200px;background:linear-gradient(135deg,#1a1a20,#242428);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+          <span style="font-size:52px">🔷</span>
+          <span style="font-size:10px;color:#55555f;font-family:'DM Sans',sans-serif">Película Hidrogel 5D</span>
+          <div style="position:absolute;top:10px;left:10px"><span class="badge-volt">PROMO</span></div>
+          <button class="heart-btn" data-id="5" data-name="Película Hidrogel 5D" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #242428;background:#18181c;display:flex;align-items:center;justify-content:center;cursor:pointer">
+            <svg style="width:14px;height:14px;color:#9090a0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+          <button class="quick-view" onclick="openQuickView(5)" style="position:absolute;bottom:10px;left:10px;right:10px;padding:8px;background:rgba(18,18,20,.8);border:1px solid #242428;border-radius:10px;color:#f0f0f2;font-family:'Syne',sans-serif;font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px)">Quick View</button>
+        </div>
+        <div style="padding:16px">
+          <div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:4px">TechShield</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#f0f0f2;line-height:1.3;margin-bottom:8px">Película Hidrogel 5D Anti-impacto</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:10px"><span class="stars" style="font-size:11px">★★★★★</span><span style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">(1.2k)</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#00ff88">R$49,90</div><div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">Leve 3 pague 2</div></div>
+            <button onclick="addToCart({id:5,name:'Película Hidrogel 5D',price:49.9,emoji:'🔷',color:'Fosca'})" style="width:32px;height:32px;border-radius:10px;background:#00ff88;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s" onmouseover="this.style.background='#00cc6a'" onmouseout="this.style.background='#00ff88'">
+              <svg style="width:16px;height:16px;color:#0a0a0b" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Produto 6 -->
+      <div class="product-card" data-cat="audio" data-id="6">
+        <div class="img-wrapper" style="height:200px;background:linear-gradient(135deg,#1a1a20,#242428);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+          <span style="font-size:52px">🎧</span>
+          <span style="font-size:10px;color:#55555f;font-family:'DM Sans',sans-serif">Sony WH-1000XM6</span>
+          <div style="position:absolute;top:10px;left:10px"><span class="badge-hot">-32%</span></div>
+          <button class="heart-btn" data-id="6" data-name="Sony WH-1000XM6" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #242428;background:#18181c;display:flex;align-items:center;justify-content:center;cursor:pointer">
+            <svg style="width:14px;height:14px;color:#9090a0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+          <button class="quick-view" onclick="openQuickView(6)" style="position:absolute;bottom:10px;left:10px;right:10px;padding:8px;background:rgba(18,18,20,.8);border:1px solid #242428;border-radius:10px;color:#f0f0f2;font-family:'Syne',sans-serif;font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px)">Quick View</button>
+        </div>
+        <div style="padding:16px">
+          <div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:4px">Sony</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#f0f0f2;line-height:1.3;margin-bottom:8px">WH-1000XM6 ANC Hi-Res</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:10px"><span class="stars" style="font-size:11px">★★★★★</span><span style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">(2.4k)</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#00ff88">R$1.699</div><div style="font-size:11px;color:#55555f;text-decoration:line-through;font-family:'DM Sans',sans-serif">R$2.499</div></div>
+            <button onclick="addToCart({id:6,name:'Sony WH-1000XM6 ANC Hi-Res',price:1699,emoji:'🎧',color:'Preto'})" style="width:32px;height:32px;border-radius:10px;background:#00ff88;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s" onmouseover="this.style.background='#00cc6a'" onmouseout="this.style.background='#00ff88'">
+              <svg style="width:16px;height:16px;color:#0a0a0b" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Produto 7 -->
+      <div class="product-card" data-cat="celulares" data-id="7">
+        <div class="img-wrapper" style="height:200px;background:linear-gradient(135deg,#1a1a20,#242428);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+          <span style="font-size:52px">📱</span>
+          <span style="font-size:10px;color:#55555f;font-family:'DM Sans',sans-serif">Motorola Edge 2025</span>
+          <div style="position:absolute;top:10px;left:10px"><span class="badge-arc">NOVO</span></div>
+          <button class="heart-btn" data-id="7" data-name="Motorola Edge 2025" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #242428;background:#18181c;display:flex;align-items:center;justify-content:center;cursor:pointer">
+            <svg style="width:14px;height:14px;color:#9090a0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+          <button class="quick-view" onclick="openQuickView(7)" style="position:absolute;bottom:10px;left:10px;right:10px;padding:8px;background:rgba(18,18,20,.8);border:1px solid #242428;border-radius:10px;color:#f0f0f2;font-family:'Syne',sans-serif;font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px)">Quick View</button>
+        </div>
+        <div style="padding:16px">
+          <div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:4px">Motorola</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#f0f0f2;line-height:1.3;margin-bottom:8px">Motorola Edge 2025</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:10px"><span class="stars" style="font-size:11px">★★★★☆</span><span style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">(218)</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#00ff88">R$1,259.22</div><div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">12x sem juros</div></div>
+            <button onclick="addToCart({id:7,name:'Motorola Edge 2025',price:1259.22,emoji:'📱',color:'Vegan Leather Green'})" style="width:32px;height:32px;border-radius:10px;background:#00ff88;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s" onmouseover="this.style.background='#00cc6a'" onmouseout="this.style.background='#00ff88'">
+              <svg style="width:16px;height:16px;color:#0a0a0b" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Produto 8 -->
+      <div class="product-card" data-cat="capas" data-id="8">
+        <div class="img-wrapper" style="height:200px;background:linear-gradient(135deg,#1a1a20,#242428);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+          <span style="font-size:52px">🧱</span>
+          <span style="font-size:10px;color:#55555f;font-family:'DM Sans',sans-serif">Capa Anti-choque</span>
+          <div style="position:absolute;top:10px;left:10px"><span class="badge-volt">2 UN -20%</span></div>
+          <button class="heart-btn" data-id="8" data-name="Capa Anti-choque 360°" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #242428;background:#18181c;display:flex;align-items:center;justify-content:center;cursor:pointer">
+            <svg style="width:14px;height:14px;color:#9090a0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+          <button class="quick-view" onclick="openQuickView(8)" style="position:absolute;bottom:10px;left:10px;right:10px;padding:8px;background:rgba(18,18,20,.8);border:1px solid #242428;border-radius:10px;color:#f0f0f2;font-family:'Syne',sans-serif;font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px)">Quick View</button>
+        </div>
+        <div style="padding:16px">
+          <div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:4px">Spigen</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#f0f0f2;line-height:1.3;margin-bottom:8px">Capa Anti-choque 360° Rugged</div>
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:10px"><span class="stars" style="font-size:11px">★★★★★</span><span style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">(445)</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#00ff88">R$79,90</div><div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">ou 3x R$26,63</div></div>
+            <button onclick="addToCart({id:8,name:'Capa Anti-choque 360° Rugged',price:79.9,emoji:'🧱',color:'Preto'})" style="width:32px;height:32px;border-radius:10px;background:#00ff88;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s" onmouseover="this.style.background='#00cc6a'" onmouseout="this.style.background='#00ff88'">
+              <svg style="width:16px;height:16px;color:#0a0a0b" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ OFERTA ESPECIAL ═══ -->
+<section id="ofertas" style="padding:80px 0;background:#111113;position:relative;overflow:hidden">
+  <div style="max-width:1280px;margin:0 auto;padding:0 24px">
+    <div class="reveal" style="border-radius:28px;border:1px solid rgba(0,255,136,.2);background:linear-gradient(135deg,rgba(0,255,136,.04),transparent);padding:48px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;right:0;width:300px;height:300px;background:#00ff88;opacity:.04;border-radius:50%;filter:blur(60px)"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center">
+        <div>
+          <div class="badge-hot" style="display:inline-flex;margin-bottom:16px">⚡ Oferta Relâmpago</div>
+          <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(28px,3.5vw,44px);color:#f0f0f2;margin:0 0 12px">Sony WH-1000XM6<br/><span style="color:#00ff88">Headphone</span> Top</h2>
+          <p style="font-family:'DM Sans',sans-serif;color:#9090a0;margin:0 0 20px;max-width:420px;line-height:1.7">ANC líder de mercado, 36h de bateria, Hi-Res Audio. De R$2.499 por apenas R$1.699.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px">
+            <span class="badge-volt">36h Bateria</span>
+            <span class="badge-volt">ANC Premium</span>
+            <span class="badge-volt">Hi-Res Audio</span>
+          </div>
+          <!-- Countdown -->
+          <div style="margin-bottom:28px">
+            <div style="font-size:12px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:8px">Termina em:</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="count-block"><div id="hours" style="font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:#00ff88">08</div><div style="font-size:10px;color:#55555f;font-family:'DM Sans',sans-serif">h</div></div>
+              <span style="font-family:'Syne',sans-serif;font-size:20px;color:#55555f">:</span>
+              <div class="count-block"><div id="minutes" style="font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:#00ff88">34</div><div style="font-size:10px;color:#55555f;font-family:'DM Sans',sans-serif">m</div></div>
+              <span style="font-family:'Syne',sans-serif;font-size:20px;color:#55555f">:</span>
+              <div class="count-block"><div id="seconds" style="font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:#00ff88">22</div><div style="font-size:10px;color:#55555f;font-family:'DM Sans',sans-serif">s</div></div>
+              <div style="margin-left:12px">
+                <div style="font-size:12px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:4px">47 unidades restantes</div>
+                <div style="width:140px;height:6px;background:#242428;border-radius:99px;overflow:hidden"><div style="height:100%;width:67%;background:linear-gradient(90deg,#00ff88,#00cc6a);border-radius:99px"></div></div>
+                <div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif;margin-top:2px">67% vendido</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px">
+            <div><span style="font-family:'Syne',sans-serif;font-weight:800;font-size:40px;color:#00ff88">R$1.699</span><span style="margin-left:12px;color:#55555f;text-decoration:line-through;font-family:'DM Sans',sans-serif">R$2.499</span></div>
+            <button class="btn-volt animate-glow-pulse" onclick="addToCart({id:6,name:'Sony WH-1000XM6 ANC Hi-Res',price:1699,emoji:'🎧',color:'Preto'})">
+              Comprar Agora
+              <svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;align-items:center">
+          <!-- ════ IMAGEM OFERTA ════
+               Substitua por: <img src="imagens/sony-wh1000xm6.png" alt="Sony WH-1000XM6" style="width:280px;object-fit:contain;filter:drop-shadow(0 0 40px rgba(0,255,136,0.3));animation:float 6s ease-in-out infinite">
+          ════ -->
+          <div style="position:relative;text-align:center">
+            <div style="position:absolute;inset:0;background:#00ff88;opacity:.08;border-radius:50%;filter:blur(60px)" class="animate-pulse-slow"></div>
+            <div style="font-size:100px;animation:float 6s ease-in-out infinite">🎧</div>
+            <div class="glass" style="border-color:rgba(0,255,136,.2);border-radius:16px;padding:12px 24px;margin-top:12px;display:inline-block">
+              <div style="font-size:12px;color:#55555f;font-family:'DM Sans',sans-serif">Economia de</div>
+              <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:32px;color:#00ff88">R$800</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ LANÇAMENTOS ═══ -->
+<section id="lancamentos" style="padding:80px 0;background:#0a0a0b">
+  <div style="max-width:1280px;margin:0 auto;padding:0 24px">
+    <div class="reveal" style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px;flex-wrap:wrap">
+      <div>
+        <div class="badge-arc" style="display:inline-flex;margin-bottom:10px">2025</div>
+        <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(32px,4vw,48px);color:#f0f0f2;margin:0">Lança<span style="color:#3d7eff">mentos</span></h2>
+      </div>
+      <a href="#" onclick="showToast('Todos os lançamentos em breve!','info');return false" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;display:flex;align-items:center;gap:6px;transition:color .2s" onmouseover="this.style.color='#3d7eff'" onmouseout="this.style.color='#9090a0'">Ver todos <svg style="width:14px;height:14px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></a>
+    </div>
+    <div class="reveal" style="display:grid;grid-template-columns:2fr 1fr;gap:20px">
+      <!-- Featured -->
+      <div class="product-card" style="display:grid;grid-template-columns:1fr 1fr">
+        <div class="img-wrapper" style="height:100%;min-height:260px;background:linear-gradient(135deg,#1a1a20,#242428);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px">
+          <!-- 💡 SUBSTITUA: <img src="imagens/iphone17-promax.png" alt="iPhone 17 Pro Max" style="width:100%;height:100%;object-fit:contain;padding:24px"> -->
+          <span style="font-size:64px">📱</span>
+          <span style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">iPhone 17 Pro Max</span>
+        </div>
+        <div style="padding:28px;display:flex;flex-direction:column;justify-content:center">
+          <div class="badge-arc" style="display:inline-flex;margin-bottom:12px;width:fit-content">Recém Chegou</div>
+          <div style="font-size:12px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:4px">Apple</div>
+          <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:20px;color:#f0f0f2;margin:0 0 10px;line-height:1.3">iPhone 17 Pro Max<br/>Desert Titanium</h3>
+          <p style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;margin:0 0 14px;line-height:1.6">Câmera 60MP LiDAR, tela 120Hz, chip A20 Bionic. O definitivo.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">
+            <span class="badge-arc" style="font-size:9px">256GB</span>
+            <span class="badge-arc" style="font-size:9px">512GB</span>
+            <span class="badge-arc" style="font-size:9px">1TB</span>
+          </div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:28px;color:#00ff88;margin-bottom:4px">R$9.499</div>
+          <div style="font-size:12px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:16px">12x de R$791 sem juros</div>
+          <div style="display:flex;gap:10px">
+            <button class="btn-volt" style="flex:1;justify-content:center;font-size:12px;padding:12px 20px" onclick="addToCart({id:9,name:'iPhone 17 Pro Max 256GB',price:9499,emoji:'📱',color:'Desert Titanium'})">Comprar</button>
+            <button class="heart-btn" data-id="9" data-name="iPhone 17 Pro Max" style="width:44px;height:44px;border-radius:12px;border:1px solid #242428;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0">
+              <svg style="width:18px;height:18px;color:#9090a0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- Sidebar -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="product-card" style="display:flex;gap:14px;padding:14px" onclick="openQuickView(2)">
+          <div style="width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,#1a1a20,#242428);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:28px">🔊</div>
+          <div style="flex:1;min-width:0">
+            <div class="badge-arc" style="margin-bottom:6px;font-size:9px">Novo</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#f0f0f2;line-height:1.3;margin-bottom:4px">Sony SRS-XB100</div>
+            <div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:6px">Compacto · 16h · IPX7</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;color:#00ff88">R$349</div>
+          </div>
+          <button onclick="event.stopPropagation();addToCart({id:10,name:'Sony SRS-XB100',price:349,emoji:'🔊',color:'Preto'})" style="width:32px;height:32px;border-radius:10px;background:#00ff88;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;align-self:center" onmouseover="this.style.background='#00cc6a'" onmouseout="this.style.background='#00ff88'">
+            <svg style="width:14px;height:14px;color:#0a0a0b" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          </button>
+        </div>
+        <div class="product-card" style="display:flex;gap:14px;padding:14px">
+          <div style="width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,#1a1a20,#242428);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:28px">📱</div>
+          <div style="flex:1;min-width:0">
+            <div class="badge-arc" style="margin-bottom:6px;font-size:9px">Novo</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#f0f0f2;line-height:1.3;margin-bottom:4px">Moto Edge 60 Pro</div>
+            <div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:6px">200MP · 5000mAh · 125W</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;color:#00ff88">R$3.299</div>
+          </div>
+          <button onclick="addToCart({id:7,name:'Moto Edge 60 Pro',price:3299,emoji:'📱',color:'Verde'})" style="width:32px;height:32px;border-radius:10px;background:#00ff88;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;align-self:center" onmouseover="this.style.background='#00cc6a'" onmouseout="this.style.background='#00ff88'">
+            <svg style="width:14px;height:14px;color:#0a0a0b" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          </button>
+        </div>
+        <div class="product-card" style="display:flex;gap:14px;padding:14px">
+          <div style="width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,#1a1a20,#242428);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:28px">🔷</div>
+          <div style="flex:1;min-width:0">
+            <div class="badge-volt" style="margin-bottom:6px;font-size:9px">Oferta</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#f0f0f2;line-height:1.3;margin-bottom:4px">Película Hidrogel 5D</div>
+            <div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:6px">Anti-impacto · 9H · Fosca</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;color:#00ff88">R$49,90</div>
+          </div>
+          <button onclick="addToCart({id:5,name:'Película Hidrogel 5D',price:49.9,emoji:'🔷',color:'Fosca'})" style="width:32px;height:32px;border-radius:10px;background:#00ff88;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;align-self:center" onmouseover="this.style.background='#00cc6a'" onmouseout="this.style.background='#00ff88'">
+            <svg style="width:14px;height:14px;color:#0a0a0b" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MARCAS ═══ -->
+<section id="marcas" style="padding:60px 0;background:#111113;border-top:1px solid #242428;border-bottom:1px solid #242428">
+  <div style="max-width:1280px;margin:0 auto;padding:0 24px">
+    <div class="reveal" style="text-align:center;margin-bottom:32px">
+      <p style="font-family:'DM Sans',sans-serif;font-size:12px;color:#55555f;letter-spacing:.15em;text-transform:uppercase">Marcas Oficiais com Garantia</p>
+    </div>
+    <div class="reveal" style="display:grid;grid-template-columns:repeat(7,1fr);gap:12px">
+      <div class="brand-logo" onclick="filterProducts('celulares');scrollToSection('#mais-vendidos')"><span style="font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#9090a0">Apple</span></div>
+      <div class="brand-logo" onclick="filterProducts('celulares');scrollToSection('#mais-vendidos')"><span style="font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#9090a0">Samsung</span></div>
+      <div class="brand-logo" onclick="filterProducts('celulares');scrollToSection('#mais-vendidos')"><span style="font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#9090a0">Xiaomi</span></div>
+      <div class="brand-logo" onclick="filterProducts('audio');scrollToSection('#mais-vendidos')"><span style="font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#9090a0">JBL</span></div>
+      <div class="brand-logo" onclick="filterProducts('audio');scrollToSection('#mais-vendidos')"><span style="font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#9090a0">Sony</span></div>
+      <div class="brand-logo" onclick="filterProducts('celulares');scrollToSection('#mais-vendidos')"><span style="font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#9090a0">Motorola</span></div>
+      <div class="brand-logo" onclick="filterProducts('audio');scrollToSection('#mais-vendidos')"><span style="font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#9090a0">Bose</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ POR QUE ESCOLHER ═══ -->
+<section id="sobre" style="padding:80px 0;background:#0a0a0b;position:relative">
+  <div style="max-width:1280px;margin:0 auto;padding:0 24px">
+    <div class="reveal" style="text-align:center;margin-bottom:48px">
+      <div class="badge-volt" style="display:inline-flex;margin-bottom:12px">Nossa Diferença</div>
+      <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(32px,4vw,48px);color:#f0f0f2;margin:0">Por que a <span style="color:#00ff88">TechVibe</span>?</h2>
+    </div>
+    <div class="reveal" style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px">
+      <div style="padding:24px;border-radius:20px;border:1px solid #242428;transition:all .3s;cursor:default" onmouseover="this.style.borderColor='rgba(0,255,136,.3)'" onmouseout="this.style.borderColor='#242428'">
+        <div style="width:48px;height:48px;border-radius:16px;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.2);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px">🚀</div>
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:#f0f0f2;margin:0 0 8px">Entrega Relâmpago</h3>
+        <p style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;margin:0;line-height:1.6">Entrega expressa em até 72h para todo o Brasil, com rastreio em tempo real.</p>
+      </div>
+      <div style="padding:24px;border-radius:20px;border:1px solid #242428;transition:all .3s;cursor:default" onmouseover="this.style.borderColor='rgba(61,126,255,.3)'" onmouseout="this.style.borderColor='#242428'">
+        <div style="width:48px;height:48px;border-radius:16px;background:rgba(61,126,255,.1);border:1px solid rgba(61,126,255,.2);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px">🛡️</div>
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:#f0f0f2;margin:0 0 8px">Garantia Estendida</h3>
+        <p style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;margin:0;line-height:1.6">12 meses de garantia em todos os produtos, com suporte técnico especializado.</p>
+      </div>
+      <div style="padding:24px;border-radius:20px;border:1px solid #242428;transition:all .3s;cursor:default" onmouseover="this.style.borderColor='rgba(0,255,136,.3)'" onmouseout="this.style.borderColor='#242428'">
+        <div style="width:48px;height:48px;border-radius:16px;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.2);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px">💳</div>
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:#f0f0f2;margin:0 0 8px">12x Sem Juros</h3>
+        <p style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;margin:0;line-height:1.6">Parcele em até 12x sem juros nos principais cartões. Pix com 5% de desconto.</p>
+      </div>
+      <div style="padding:24px;border-radius:20px;border:1px solid #242428;transition:all .3s;cursor:default" onmouseover="this.style.borderColor='rgba(61,126,255,.3)'" onmouseout="this.style.borderColor='#242428'">
+        <div style="width:48px;height:48px;border-radius:16px;background:rgba(61,126,255,.1);border:1px solid rgba(61,126,255,.2);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px">✅</div>
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:#f0f0f2;margin:0 0 8px">100% Originais</h3>
+        <p style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;margin:0;line-height:1.6">Trabalhamos só com distribuidores oficiais. Produto autenticado com NF.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DEPOIMENTOS ═══ -->
+<section style="padding:80px 0;background:#111113">
+  <div style="max-width:1280px;margin:0 auto;padding:0 24px">
+    <div class="reveal" style="text-align:center;margin-bottom:48px">
+      <div class="badge-arc" style="display:inline-flex;margin-bottom:12px">Clientes Reais</div>
+      <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(32px,4vw,48px);color:#f0f0f2;margin:0 0 12px">O que dizem <span style="color:#3d7eff">sobre nós</span></h2>
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px"><span class="stars" style="font-size:20px">★★★★★</span><span style="font-family:'Syne',sans-serif;font-weight:700;font-size:20px;color:#f0f0f2">4.9</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0">— mais de 12.000 avaliações</span></div>
+    </div>
+    <div class="reveal" style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+      <div class="testi-card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,rgba(0,255,136,.3),rgba(61,126,255,.3));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:#f0f0f2;flex-shrink:0">ML</div>
+          <div style="flex:1"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#f0f0f2">Mariana Lima</div><div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">São Paulo, SP</div></div>
+          <span class="stars" style="font-size:13px">★★★★★</span>
+        </div>
+        <p style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;line-height:1.7;margin:0 0 16px">Comprei o iPhone 17 Pro e chegou em 2 dias úteis. Produto 100% original com NF. A TechVibe virou minha loja padrão!</p>
+        <div class="badge-volt" style="font-size:9px">Celular Verificado ✓</div>
+      </div>
+      <div class="testi-card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,rgba(61,126,255,.3),rgba(168,85,247,.3));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:#f0f0f2;flex-shrink:0">RS</div>
+          <div style="flex:1"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#f0f0f2">Rafael Santos</div><div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">Curitiba, PR</div></div>
+          <span class="stars" style="font-size:13px">★★★★★</span>
+        </div>
+        <p style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;line-height:1.7;margin:0 0 16px">A JBL Xtreme que comprei é incrível. Frete grátis, chegou antes do prazo. Atendimento rápido e me ajudou a escolher o modelo certo.</p>
+        <div class="badge-arc" style="font-size:9px">Caixa de Som Verificada ✓</div>
+      </div>
+      <div class="testi-card">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,rgba(168,85,247,.3),rgba(0,255,136,.3));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:#f0f0f2;flex-shrink:0">AC</div>
+          <div style="flex:1"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#f0f0f2">Ana Costa</div><div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif">Rio de Janeiro, RJ</div></div>
+          <span class="stars" style="font-size:13px">★★★★★</span>
+        </div>
+        <p style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;line-height:1.7;margin:0 0 16px">Comprei a película hidrogel e a capa MagSafe no mesmo pedido. Instalação super fácil. Vale cada centavo — proteção premium mesmo!</p>
+        <div class="badge-volt" style="font-size:9px">Acessório Verificado ✓</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ NEWSLETTER ═══ -->
+<section id="contato" style="padding:80px 0;background:#0a0a0b;position:relative;overflow:hidden">
+  <div style="position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:500px;height:500px;background:#00ff88;opacity:.04;border-radius:50%;filter:blur(80px)"></div>
+  <div style="max-width:640px;margin:0 auto;padding:0 24px;text-align:center;position:relative;z-index:1">
+    <div class="reveal">
+      <div class="badge-volt" style="display:inline-flex;margin-bottom:16px">Newsletter</div>
+      <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(28px,4vw,44px);color:#f0f0f2;margin:0 0 12px">Fique por Dentro das <span style="color:#00ff88">Melhores Ofertas</span></h2>
+      <p style="font-family:'DM Sans',sans-serif;color:#9090a0;margin:0 0 32px;font-size:17px">Receba lançamentos, ofertas exclusivas e cupons. Sem spam.</p>
+      <!-- Newsletter form -->
+      <div id="nlForm" style="display:flex;flex-direction:column;gap:12px;max-width:400px;margin:0 auto">
+        <div style="display:flex;gap:10px">
+          <input type="email" id="nlEmail" placeholder="seu@email.com" class="input-styled" style="flex:1;text-align:left" />
+          <button class="btn-volt" style="flex-shrink:0;padding:14px 24px" onclick="subscribeNewsletter()">
+            Inscrever
+            <svg style="width:14px;height:14px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </button>
+        </div>
+        <p style="font-size:12px;color:#55555f;font-family:'DM Sans',sans-serif;margin:0">Ao se inscrever você concorda com nossa <a href="#" style="color:#00ff88;text-decoration:none">Política de Privacidade</a>.</p>
+      </div>
+      <!-- Success state -->
+      <div id="nlSuccess" class="nl-success">
+        <div style="background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);border-radius:20px;padding:24px 32px;display:inline-flex;flex-direction:column;align-items:center;gap:8px">
+          <span style="font-size:40px">🎉</span>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#00ff88">Inscrição confirmada!</div>
+          <div style="font-family:'DM Sans',sans-serif;font-size:14px;color:#9090a0">Você receberá nossas melhores ofertas em breve.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer style="background:#111113;border-top:1px solid #242428">
+  <div style="max-width:1280px;margin:0 auto;padding:60px 24px">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:32px;height:32px"><path d="M16 2L29 9V23L16 30L3 23V9L16 2Z" stroke="#00ff88" stroke-width="1.5" fill="rgba(0,255,136,0.08)"/><path d="M16 8L22 11.5V18.5L16 22L10 18.5V11.5L16 8Z" fill="#00ff88"/><path d="M16 12V20M12 14L20 18M12 18L20 14" stroke="#0a0a0b" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:#f0f0f2">Tech<span style="color:#00ff88">Vibe</span></span>
+        </div>
+        <p style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;line-height:1.7;margin:0 0 20px;max-width:260px">Tecnologia premium ao seu alcance. Smartphones, acessórios e áudio das melhores marcas.</p>
+        <div style="display:flex;gap:8px">
+          <a href="#" onclick="showToast('Instagram em breve!','info');return false" style="width:36px;height:36px;border-radius:10px;border:1px solid #242428;display:flex;align-items:center;justify-content:center;color:#9090a0;text-decoration:none;transition:all .2s" onmouseover="this.style.borderColor='rgba(0,255,136,.4)';this.style.color='#00ff88'" onmouseout="this.style.borderColor='#242428';this.style.color='#9090a0'">
+            <svg style="width:16px;height:16px" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+          <a href="#" onclick="showToast('Facebook em breve!','info');return false" style="width:36px;height:36px;border-radius:10px;border:1px solid #242428;display:flex;align-items:center;justify-content:center;color:#9090a0;text-decoration:none;transition:all .2s" onmouseover="this.style.borderColor='rgba(0,255,136,.4)';this.style.color='#00ff88'" onmouseout="this.style.borderColor='#242428';this.style.color='#9090a0'">
+            <svg style="width:16px;height:16px" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </a>
+          <a href="#" onclick="showToast('TikTok em breve!','info');return false" style="width:36px;height:36px;border-radius:10px;border:1px solid #242428;display:flex;align-items:center;justify-content:center;color:#9090a0;text-decoration:none;transition:all .2s" onmouseover="this.style.borderColor='rgba(0,255,136,.4)';this.style.color='#00ff88'" onmouseout="this.style.borderColor='#242428';this.style.color='#9090a0'">
+            <svg style="width:16px;height:16px" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.27 8.27 0 004.84 1.55V6.79a4.85 4.85 0 01-1.07-.1z"/></svg>
+          </a>
+          <a href="https://wa.me/558400000000" target="_blank" style="width:36px;height:36px;border-radius:10px;border:1px solid #242428;display:flex;align-items:center;justify-content:center;color:#9090a0;text-decoration:none;transition:all .2s" onmouseover="this.style.borderColor='rgba(0,255,136,.4)';this.style.color='#00ff88'" onmouseout="this.style.borderColor='#242428';this.style.color='#9090a0'">
+            <svg style="width:16px;height:16px" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div>
+        <h4 style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#f0f0f2;margin:0 0 16px;letter-spacing:.1em;text-transform:uppercase">Produtos</h4>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <a href="#categorias" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#9090a0'">Smartphones</a>
+          <a href="#categorias" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#9090a0'">Capas & Películas</a>
+          <a href="#categorias" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#9090a0'">Caixas de Som</a>
+          <a href="#mais-vendidos" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#9090a0'">Mais Vendidos</a>
+          <a href="#lancamentos" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#9090a0'">Lançamentos</a>
+        </div>
+      </div>
+      <div>
+        <h4 style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#f0f0f2;margin:0 0 16px;letter-spacing:.1em;text-transform:uppercase">Empresa</h4>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <a href="#sobre" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#9090a0'">Sobre Nós</a>
+          <a href="#" onclick="showToast('Blog em breve!','info');return false" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#9090a0'">Blog Tech</a>
+          <a href="#contato" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#9090a0'">Contato</a>
+          <a href="#" onclick="showToast('Carreiras em breve!','info');return false" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#9090a0'">Carreiras</a>
+        </div>
+      </div>
+      <div>
+        <h4 style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#f0f0f2;margin:0 0 16px;letter-spacing:.1em;text-transform:uppercase">Suporte</h4>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <a href="#" onclick="showToast('FAQ em breve!','info');return false" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#9090a0'">FAQ</a>
+          <a href="#" onclick="showToast('Rastreio em breve!','info');return false" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#9090a0'">Meu Pedido</a>
+          <a href="#" onclick="showToast('Política em breve!','info');return false" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#9090a0'">Trocas & Devoluções</a>
+          <a href="#" onclick="showToast('Privacidade em breve!','info');return false" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-decoration:none;transition:color .2s" onmouseover="this.style.color='#00ff88'" onmouseout="this.style.color='#9090a0'">Privacidade</a>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:48px;padding-top:24px;border-top:1px solid #242428;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <p style="font-family:'DM Sans',sans-serif;font-size:12px;color:#55555f;margin:0">© 2025 TechVibe. Todos os direitos reservados. CNPJ: 00.000.000/0001-00</p>
+      <div style="font-size:13px;color:#55555f;font-family:'DM Sans',sans-serif">💳 Visa · Master · Pix · Boleto · Elo · Amex</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══ CART DRAWER ═══ -->
+<div id="cartOverlay" onclick="closeCart()"></div>
+<div id="cartDrawer">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #242428;flex-shrink:0">
+    <div>
+      <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#f0f0f2;margin:0">Seu Carrinho</h3>
+      <div style="font-size:12px;color:#55555f;font-family:'DM Sans',sans-serif;margin-top:2px"><span id="cartItemCount">0</span> itens</div>
+    </div>
+    <button onclick="closeCart()" style="width:32px;height:32px;border-radius:10px;border:1px solid #242428;background:transparent;color:#9090a0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s" onmouseover="this.style.color='#f0f0f2'" onmouseout="this.style.color='#9090a0'">
+      <svg style="width:14px;height:14px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div id="cartItems" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px">
+    <!-- dynamically populated -->
+  </div>
+  <div id="cartEmpty" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px;display:none">
+    <span style="font-size:48px">🛒</span>
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:#f0f0f2">Carrinho vazio</div>
+    <div style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;text-align:center">Adicione produtos para continuar</div>
+    <button class="btn-volt" style="margin-top:8px;font-size:12px;padding:12px 24px" onclick="closeCart();scrollToSection('#mais-vendidos')">Ver Produtos</button>
+  </div>
+  <div id="cartFooter" style="padding:20px 24px;border-top:1px solid #242428;display:flex;flex-direction:column;gap:12px;flex-shrink:0">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-family:'DM Sans',sans-serif;font-size:14px;color:#9090a0">Subtotal</span>
+      <span id="cartSubtotal" style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:#f0f0f2">R$0,00</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-family:'DM Sans',sans-serif;font-size:14px;color:#9090a0">Frete</span>
+      <span id="cartShipping" style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#00ff88">GRÁTIS 🎉</span>
+    </div>
+    <div style="height:1px;background:#242428"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:#f0f0f2">Total</span>
+      <span id="cartTotal" style="font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:#00ff88">R$0,00</span>
+    </div>
+    <button class="btn-volt" style="width:100%;justify-content:center" onclick="checkout()">
+      Finalizar Compra
+      <svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+    </button>
+    <button class="btn-ghost" style="width:100%;justify-content:center;font-size:12px" onclick="closeCart()">Continuar Comprando</button>
+  </div>
+</div>
+
+<!-- ═══ QUICK VIEW MODAL ═══ -->
+<div id="qv-modal">
+  <div id="qv-overlay" onclick="closeQuickView()"></div>
+  <div id="qv-box" style="max-width:680px">
+    <div style="display:grid;grid-template-columns:1fr 1fr">
+      <div id="qv-img" style="height:320px;background:linear-gradient(135deg,#1a1a20,#242428);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px">
+        <span id="qv-emoji" style="font-size:72px">📱</span>
+      </div>
+      <div style="padding:28px;display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <button onclick="closeQuickView()" style="float:right;background:transparent;border:1px solid #242428;border-radius:8px;width:28px;height:28px;color:#9090a0;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-left:8px">
+            <svg style="width:12px;height:12px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <div id="qv-brand" style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:6px"></div>
+          <h3 id="qv-name" style="font-family:'Syne',sans-serif;font-weight:700;font-size:20px;color:#f0f0f2;margin:0 0 8px;line-height:1.3"></h3>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px">
+            <span class="stars" style="font-size:13px">★★★★★</span>
+            <span style="font-size:12px;color:#55555f;font-family:'DM Sans',sans-serif">847 avaliações</span>
+          </div>
+          <div id="qv-price" style="font-family:'Syne',sans-serif;font-weight:800;font-size:28px;color:#00ff88;margin-bottom:4px"></div>
+          <div id="qv-installment" style="font-size:12px;color:#55555f;font-family:'DM Sans',sans-serif;margin-bottom:16px"></div>
+          <div id="qv-desc" style="font-family:'DM Sans',sans-serif;font-size:13px;color:#9090a0;line-height:1.6;margin-bottom:16px"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px" id="qv-tags"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button id="qv-buy" class="btn-volt" style="width:100%;justify-content:center">
+            Adicionar ao Carrinho
+            <svg style="width:16px;height:16px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          </button>
+          <button class="btn-ghost" style="width:100%;justify-content:center;font-size:12px" onclick="closeQuickView()">Ver Produto Completo →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ JAVASCRIPT ═══ -->
+<script>
+// ── Cursor ──
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  cursorRing.style.left = e.clientX + 'px';
+  cursorRing.style.top = e.clientY + 'px';
+});
+
+// ── Mega menu hover ──
+const navProdutos = document.querySelector('.group');
+const mega = document.getElementById('megaMenu');
+if(navProdutos && mega){
+  navProdutos.addEventListener('mouseenter', () => { mega.style.opacity='1'; mega.style.visibility='visible'; mega.style.transform='translateY(0)'; });
+  navProdutos.addEventListener('mouseleave', () => { mega.style.opacity='0'; mega.style.visibility='hidden'; mega.style.transform='translateY(4px)'; });
+}
+
+// ── Scroll to section ──
+function scrollToSection(id) {
+  const el = document.querySelector(id);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+// All anchor links with # that match section IDs
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = a.getAttribute('href');
+    if(target && target.length > 1) {
+      const el = document.querySelector(target);
+      if(el){ e.preventDefault(); el.scrollIntoView({behavior:'smooth'}); closeMobileMenu(); }
+    }
+  });
+});
+
+// ── Mobile menu ──
+const mobileMenu = document.getElementById('mobileMenu');
+document.getElementById('menuBtn').addEventListener('click', () => mobileMenu.classList.add('open'));
+document.getElementById('closeMenu').addEventListener('click', closeMobileMenu);
+function closeMobileMenu(){ mobileMenu.classList.remove('open'); }
+
+// ── Search ──
+const searchBar = document.getElementById('searchBar');
+document.getElementById('searchToggle').addEventListener('click', () => {
+  const hidden = searchBar.style.display === 'none' || !searchBar.style.display;
+  searchBar.style.display = hidden ? 'block' : 'none';
+  if(!hidden) document.getElementById('searchInput').focus();
+});
+document.getElementById('closeSearchKbd').addEventListener('click', () => searchBar.style.display = 'none');
+document.addEventListener('keydown', e => { if(e.key === 'Escape') searchBar.style.display = 'none'; });
+
+// ── Toast ──
+function showToast(msg, type='success', duration=3000) {
+  const c = document.getElementById('toast-container');
+  const icons = {success:'✅', info:'💡', warning:'⚠️', cart:'🛒', heart:'❤️'};
+  const colors = {success:'rgba(0,255,136,.3)', info:'rgba(61,126,255,.3)', warning:'rgba(255,165,0,.3)', cart:'rgba(0,255,136,.3)', heart:'rgba(255,90,90,.3)'};
+  const t = document.createElement('div');
+  t.className = 'toast ' + (type === 'info' ? 'info' : type === 'warning' ? 'warning' : 'success');
+  t.style.borderColor = colors[type] || colors.success;
+  t.style.animation = 'toastIn .4s ease forwards';
+  t.innerHTML = `<span style="font-size:18px">${icons[type]||'✅'}</span><span style="font-family:'DM Sans',sans-serif;font-size:13px;color:#f0f0f2;flex:1">${msg}</span><button onclick="this.parentElement.remove()" style="background:transparent;border:none;color:#55555f;cursor:pointer;font-size:16px;flex-shrink:0;line-height:1">×</button>`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.animation = 'toastOut .4s ease forwards'; setTimeout(() => t.remove(), 400); }, duration);
+}
+
+// ── Cart State ──
+let cart = JSON.parse(localStorage.getItem('tvCart') || '[]');
+function saveCart(){ localStorage.setItem('tvCart', JSON.stringify(cart)); }
+
+function updateCartUI(){
+  const total = cart.reduce((s,i) => s + i.price * i.qty, 0);
+  const count = cart.reduce((s,i) => s + i.qty, 0);
+  document.getElementById('cartCount').textContent = count;
+  const mob = document.getElementById('cartCountMobile');
+  if(mob) mob.textContent = count;
+  document.getElementById('cartItemCount').textContent = count;
+  document.getElementById('cartSubtotal').textContent = 'R$' + total.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  document.getElementById('cartTotal').textContent = 'R$' + total.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  document.getElementById('cartShipping').textContent = total >= 299 ? 'GRÁTIS 🎉' : 'R$19,90';
+
+  const itemsEl = document.getElementById('cartItems');
+  const emptyEl = document.getElementById('cartEmpty');
+  const footerEl = document.getElementById('cartFooter');
+
+  if(cart.length === 0){
+    itemsEl.style.display = 'none';
+    emptyEl.style.display = 'flex';
+    footerEl.style.display = 'none';
+  } else {
+    itemsEl.style.display = 'flex';
+    emptyEl.style.display = 'none';
+    footerEl.style.display = 'flex';
+    itemsEl.innerHTML = cart.map(item => `
+      <div style="display:flex;gap:12px;background:#111113;border:1px solid #242428;border-radius:16px;padding:12px;align-items:center">
+        <div style="width:56px;height:56px;border-radius:12px;background:#18181c;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0">${item.emoji}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:#f0f0f2;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}</div>
+          <div style="font-size:11px;color:#55555f;font-family:'DM Sans',sans-serif;margin-top:2px">${item.color||''}</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:#00ff88;margin-top:4px">R$${(item.price * item.qty).toLocaleString('pt-BR',{minimumFractionDigits:2})}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <button class="qty-minus" onclick="changeQty(${item.id},-1)">−</button>
+          <span style="font-family:'DM Sans',sans-serif;font-size:14px;color:#f0f0f2;min-width:16px;text-align:center">${item.qty}</span>
+          <button class="qty-plus" onclick="changeQty(${item.id},1)">+</button>
+          <button onclick="removeFromCart(${item.id})" style="width:24px;height:24px;border-radius:8px;border:1px solid rgba(255,90,90,.3);background:transparent;color:#ff5a5a;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-left:4px" onmouseover="this.style.background='rgba(255,90,90,.1)'" onmouseout="this.style.background='transparent'">×</button>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function addToCart(product){
+  const existing = cart.find(i => i.id === product.id);
+  if(existing){ existing.qty++; }
+  else { cart.push({...product, qty:1}); }
+  saveCart(); updateCartUI();
+  showToast(`${product.emoji} ${product.name} adicionado ao carrinho!`, 'cart');
+  openCart();
+}
+
+function removeFromCart(id){
+  cart = cart.filter(i => i.id !== id);
+  saveCart(); updateCartUI();
+  showToast('Item removido do carrinho', 'warning');
+}
+
+function changeQty(id, delta){
+  const item = cart.find(i => i.id === id);
+  if(!item) return;
+  item.qty += delta;
+  if(item.qty <= 0) return removeFromCart(id);
+  saveCart(); updateCartUI();
+}
+
+function openCart(){
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('cartOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeCart(){
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('cartBtn').addEventListener('click', openCart);
+
+function checkout(){
+  if(cart.length === 0){ showToast('Seu carrinho está vazio!', 'warning'); return; }
+  showToast('Redirecionando para o checkout...', 'info', 2000);
+  setTimeout(() => showToast('Checkout em desenvolvimento. Em breve!', 'info'), 2200);
+}
+
+// ── Wishlist ──
+let wishlist = JSON.parse(localStorage.getItem('tvWishlist') || '[]');
+function saveWishlist(){ localStorage.setItem('tvWishlist', JSON.stringify(wishlist)); }
+
+function updateWishlistUI(){
+  const count = wishlist.length;
+  const badge = document.getElementById('wishlistCount');
+  badge.textContent = count;
+  badge.style.display = count > 0 ? 'flex' : 'none';
+  // Update all heart buttons
+  document.querySelectorAll('.heart-btn').forEach(btn => {
+    const id = parseInt(btn.dataset.id);
+    const liked = wishlist.some(w => w.id === id);
+    const svg = btn.querySelector('svg');
+    if(svg){ svg.style.fill = liked ? '#ff5a5a' : 'none'; svg.style.stroke = liked ? '#ff5a5a' : '#9090a0'; svg.style.color = liked ? '#ff5a5a' : '#9090a0'; }
+  });
+}
+
+document.querySelectorAll('.heart-btn').forEach(btn => {
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    const id = parseInt(this.dataset.id);
+    const name = this.dataset.name || 'Produto';
+    const inList = wishlist.some(w => w.id === id);
+    if(inList){ wishlist = wishlist.filter(w => w.id !== id); showToast(`${name} removido dos favoritos`, 'warning'); }
+    else { wishlist.push({id, name}); showToast(`❤️ ${name} adicionado aos favoritos!`, 'heart'); }
+    saveWishlist(); updateWishlistUI();
+  });
+});
+
+document.getElementById('wishlistHeaderBtn').addEventListener('click', () => {
+  if(wishlist.length === 0){ showToast('Sua lista de favoritos está vazia. Clique no ❤️ nos produtos!', 'info'); }
+  else { showToast(`Você tem ${wishlist.length} item(ns) favorito(s)! Lista completa em breve.`, 'info'); }
+});
+
+// ── Products data ──
+const productsData = {
+  1: { name:'Samsung Galaxy S25 Ultra 512GB', brand:'Samsung', price:7299, emoji:'📱', color:'Phantom Black', desc:'Display Dynamic AMOLED 6.9", câmera 200MP, chip Snapdragon 8 Elite, S-Pen integrado.', tags:['200MP','S-Pen','5G','512GB'], installment:'12x R$608 sem juros' },
+  2: { name:'JBL Flip 7 Bluetooth IPX7', brand:'JBL', price:699, emoji:'🔊', color:'Squad Blue', desc:'Caixa de som portátil com som estéreo, IPX7 resistente à água, 12h de bateria e Bluetooth 5.3.', tags:['IPX7','12h','Bluetooth 5.3','Portátil'], installment:'6x R$116 sem juros' },
+  3: { name:'Capa MagSafe iPhone 17 Pro', brand:'Apple', price:189, emoji:'🛡️', color:'Midnight Blue', desc:'Capa oficial Apple com MagSafe para carregamento sem fio. Silicone de alta qualidade, proteção total.', tags:['MagSafe','Silicone','Original','Anti-risco'], installment:'3x R$63 sem juros' },
+  4: { name:'Xiaomi 15 Ultra 16/512GB', brand:'Xiaomi', price:5499, emoji:'📱', color:'Black', desc:'Câmera Leica 50MP, Snapdragon 8 Elite, tela AMOLED 2K 120Hz. O flagship definitivo da Xiaomi.', tags:['Leica','50MP','2K 120Hz','5G'], installment:'12x R$458 sem juros' },
+  5: { name:'Película Hidrogel 5D Anti-impacto', brand:'TechShield', price:49.9, emoji:'🔷', color:'Fosca', desc:'Película de hidrogel 5D com dureza 9H. Cobre toda a tela, auto-regenerativa e anti-impressão.', tags:['9H','Anti-impacto','Fosca','Auto-heal'], installment:'Leve 3 pague 2' },
+  6: { name:'Sony WH-1000XM6 ANC Hi-Res', brand:'Sony', price:1699, emoji:'🎧', color:'Preto', desc:'Cancelamento de ruído líder de mercado, 36h de bateria, Hi-Res Audio e codec LDAC. O headphone premium.', tags:['ANC','36h','Hi-Res','LDAC'], installment:'12x R$141 sem juros' },
+  7: { name:'Moto Edge 60 Pro 200MP', brand:'Motorola', price:3299, emoji:'📱', color:'Vegan Leather Green', desc:'Câmera de 200MP, bateria de 5000mAh com carregamento rápido 125W, tela OLED 144Hz.', tags:['200MP','125W','144Hz','5G'], installment:'12x R$275 sem juros' },
+  8: { name:'Capa Anti-choque 360° Rugged', brand:'Spigen', price:79.9, emoji:'🧱', color:'Preto', desc:'Proteção militar MIL-STD-810G, dupla camada de proteção com frame de metal e back de policarbonato.', tags:['MIL-STD','360°','Anti-queda','Rugged'], installment:'2x R$39,95' },
+};
+
+function openQuickView(id){
+  const p = productsData[id];
+  if(!p) return;
+  document.getElementById('qv-emoji').textContent = p.emoji;
+  document.getElementById('qv-brand').textContent = p.brand;
+  document.getElementById('qv-name').textContent = p.name;
+  document.getElementById('qv-price').textContent = 'R$' + p.price.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  document.getElementById('qv-installment').textContent = p.installment || '';
+  document.getElementById('qv-desc').textContent = p.desc || '';
+  document.getElementById('qv-tags').innerHTML = (p.tags||[]).map(t => `<span class="badge-volt" style="font-size:9px">${t}</span>`).join('');
+  document.getElementById('qv-buy').onclick = () => { addToCart({id, name:p.name, price:p.price, emoji:p.emoji, color:p.color}); closeQuickView(); };
+  document.getElementById('qv-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeQuickView(){
+  document.getElementById('qv-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── Hero Slider ──
+const slides = document.querySelectorAll('.hero-slide');
+const dots = document.querySelectorAll('.slide-dot');
+let currentSlide = 0, slideTimer;
+
+function goToSlide(idx){
+  slides[currentSlide].classList.remove('active');
+  dots[currentSlide].style.width = '6px'; dots[currentSlide].style.background = '#3a3a40';
+  currentSlide = idx;
+  slides[currentSlide].classList.add('active');
+  dots[currentSlide].style.width = '24px'; dots[currentSlide].style.background = '#00ff88';
+}
+dots.forEach((d,i) => d.addEventListener('click', () => { clearInterval(slideTimer); goToSlide(i); startSlider(); }));
+function startSlider(){ slideTimer = setInterval(() => goToSlide((currentSlide+1)%slides.length), 5000); }
+startSlider();
+
+// ── Filter tabs ──
+function filterProducts(cat){
+  const tabs = document.querySelectorAll('.filter-tab');
+  tabs.forEach(t => {
+    const active = t.dataset.cat === cat || (cat === 'celulares' && t.dataset.cat === 'celulares') || (cat === 'audio' && t.dataset.cat === 'audio');
+    if(t.dataset.cat === cat || (cat === 'todos' && t.dataset.cat === 'todos')){
+      t.style.background = '#00ff88'; t.style.color = '#0a0a0b'; t.style.border = 'none';
+    } else {
+      t.style.background = '#18181c'; t.style.color = '#9090a0'; t.style.border = '1px solid #242428';
+    }
+  });
+  document.querySelectorAll('#productsGrid .product-card').forEach(card => {
+    if(cat === 'todos' || card.dataset.cat === cat){
+      card.style.display = ''; card.style.opacity = '1';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+
+document.querySelectorAll('.filter-tab').forEach(btn => {
+  btn.addEventListener('click', function(){
+    filterProducts(this.dataset.cat);
+    document.querySelectorAll('.filter-tab').forEach(b => {
+      b.style.background = '#18181c'; b.style.color = '#9090a0'; b.style.border = '1px solid #242428';
+    });
+    this.style.background = '#00ff88'; this.style.color = '#0a0a0b'; this.style.border = 'none';
+  });
+});
+
+// ── Countdown ──
+function startCountdown(){
+  const KEY = 'tvCountdown2';
+  if(!localStorage.getItem(KEY)){
+    const d = new Date(); d.setHours(d.getHours()+8); d.setMinutes(d.getMinutes()+34); d.setSeconds(d.getSeconds()+22);
+    localStorage.setItem(KEY, d.getTime());
+  }
+  setInterval(() => {
+    const diff = parseInt(localStorage.getItem(KEY)) - Date.now();
+    if(diff <= 0){ ['hours','minutes','seconds'].forEach(id => document.getElementById(id) && (document.getElementById(id).textContent='00')); return; }
+    const h = Math.floor(diff/3600000), m = Math.floor((diff%3600000)/60000), s = Math.floor((diff%60000)/1000);
+    document.getElementById('hours') && (document.getElementById('hours').textContent = String(h).padStart(2,'0'));
+    document.getElementById('minutes') && (document.getElementById('minutes').textContent = String(m).padStart(2,'0'));
+    document.getElementById('seconds') && (document.getElementById('seconds').textContent = String(s).padStart(2,'0'));
+  }, 1000);
+}
+startCountdown();
+
+// ── Newsletter ──
+function subscribeNewsletter(){
+  const email = document.getElementById('nlEmail').value;
+  if(!email || !email.includes('@')){ showToast('Por favor, insira um e-mail válido.', 'warning'); return; }
+  document.getElementById('nlForm').style.display = 'none';
+  document.getElementById('nlSuccess').style.display = 'block';
+  showToast(`🎉 Inscrito com sucesso! Bem-vindo à TechVibe, ${email}`, 'success', 4000);
+}
+document.getElementById('nlEmail').addEventListener('keypress', e => { if(e.key === 'Enter') subscribeNewsletter(); });
+
+// ── Account button ──
+document.getElementById('accountBtn') && document.getElementById('accountBtn').addEventListener('click', () => showToast('Área do cliente em breve!', 'info'));
+
+// ── Scroll reveal ──
+const reveals = document.querySelectorAll('.reveal');
+new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); } });
+}, { threshold: 0.08, rootMargin: '0px 0px -50px 0px' }).observe && reveals.forEach(el => {
+  new IntersectionObserver(([e]) => { if(e.isIntersecting){ el.classList.add('visible'); } }, {threshold:0.08}).observe(el);
+});
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechVibe — Tecnologia que Pulsa</title>
+  <meta name="description" content="TechVibe: sua loja premium de smartphones, capas, películas e caixas de som." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  
+  <script>
+    tailwind.config = { /* seu config anterior */ };
+  </script>
+
+  <style>
+    /* Seus estilos anteriores + novos estilos para checkout */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 9999; align-items: center; justify-content: center; }
+    .modal-content { background: #18181c; border-radius: 20px; max-width: 500px; width: 95%; max-height: 95vh; overflow-y: auto; }
+    .success-page { display: none; position: fixed; inset: 0; background: #0a0a0b; z-index: 10000; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body class="bg-void">
+
+<!-- Seu header, hero, categorias, produtos, etc. permanecem iguais... -->
+
+<!-- CARRINHO LATERAL -->
+<div id="cartDrawer" class="fixed inset-y-0 right-0 w-full max-w-md bg-[#18181c] border-l border-[#242428] z-[6000] transform translate-x-full transition-transform duration-300">
+  <div class="p-6 border-b border-[#242428] flex justify-between items-center">
+    <h2 class="text-xl font-bold text-white">Seu Carrinho</h2>
+    <button onclick="closeCart()" class="text-2xl text-gray-400 hover:text-white">✕</button>
+  </div>
+  <div id="cartItems" class="flex-1 overflow-auto p-6 space-y-6"></div>
+  <div class="p-6 border-t border-[#242428]">
+    <div class="flex justify-between mb-2">
+      <span class="text-gray-400">Subtotal</span>
+      <span id="cartSubtotal" class="font-bold text-white">R$ 0,00</span>
+    </div>
+    <div class="flex justify-between mb-6">
+      <span class="text-gray-400">Frete</span>
+      <span class="text-emerald-400 font-medium">GRÁTIS</span>
+    </div>
+    <button onclick="abrirCheckout()" class="w-full bg-[#00ff88] text-black py-4 rounded-2xl font-bold text-lg hover:bg-[#00cc6a]">
+      Finalizar Compra
+    </button>
+  </div>
+</div>
+
+<!-- MODAL CHECKOUT -->
+<div id="checkoutModal" class="modal">
+  <div class="modal-content p-8">
+    <h2 class="text-2xl font-bold mb-6 text-white">Finalizar Pedido</h2>
+    
+    <div class="mb-6">
+      <h3 class="text-lg font-semibold mb-3 text-white">Resumo</h3>
+      <div id="checkoutSummary" class="bg-[#111113] p-4 rounded-2xl"></div>
+    </div>
+
+    <div class="mb-6">
+      <h3 class="text-lg font-semibold mb-3 text-white">Dados para Entrega</h3>
+      <input id="nome" type="text" placeholder="Nome completo" class="input-styled mb-3">
+      <input id="endereco" type="text" placeholder="Endereço completo" class="input-styled mb-3">
+      <input id="telefone" type="tel" placeholder="WhatsApp" class="input-styled">
+    </div>
+
+    <div>
+      <h3 class="text-lg font-semibold mb-3 text-white">Forma de Pagamento</h3>
+      
+      <!-- PIX -->
+      <div onclick="selecionarPagamento('pix')" id="pixOption" class="payment-option p-4 rounded-2xl border border-[#242428] hover:border-[#00ff88] cursor-pointer mb-3 flex items-center gap-4">
+        <i class="fab fa-whatsapp text-3xl text-emerald-400"></i>
+        <div>
+          <strong class="text-white">PIX</strong>
+          <p class="text-sm text-gray-400">Pagamento instantâneo</p>
+        </div>
+      </div>
+
+      <!-- Cartão -->
+      <div onclick="selecionarPagamento('cartao')" id="cartaoOption" class="payment-option p-4 rounded-2xl border border-[#242428] hover:border-[#3d7eff] cursor-pointer flex items-center gap-4">
+        <i class="fas fa-credit-card text-3xl text-blue-400"></i>
+        <div>
+          <strong class="text-white">Cartão de Crédito</strong>
+          <p class="text-sm text-gray-400">Até 12x sem juros</p>
+        </div>
+      </div>
+    </div>
+
+    <button onclick="finalizarCompra()" class="mt-8 w-full bg-[#00ff88] text-black py-4 rounded-2xl font-bold text-lg">
+      Confirmar Pedido
+    </button>
+  </div>
+</div>
+
+<!-- PÁGINA DE SUCESSO -->
+<div id="successPage" class="success-page">
+  <div class="text-center max-w-md">
+    <div class="text-7xl mb-6">✅</div>
+    <h1 class="text-4xl font-bold text-white mb-2">Pedido Confirmado!</h1>
+    <p class="text-gray-400 mb-8">Obrigado por comprar na TechVibe</p>
+    
+    <div class="bg-[#18181c] p-6 rounded-3xl mb-8 text-left">
+      <p><strong>Nº do Pedido:</strong> <span id="pedidoNumero">#TV-2026-8741</span></p>
+      <p><strong>Total:</strong> <span id="pedidoTotal">R$ 0,00</span></p>
+      <p><strong>Pagamento:</strong> <span id="pedidoPagamento">PIX</span></p>
+    </div>
+
+    <button onclick="voltarParaHome()" class="bg-[#00ff88] text-black px-10 py-4 rounded-2xl font-bold">
+      Voltar para a Loja
+    </button>
+  </div>
+</div>
+</html>
